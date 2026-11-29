@@ -45,7 +45,7 @@ public abstract partial class SharedCardSystem
     public CardListVisualState GetCardListVisualState(CardsComponent cards)
     {
         var count = Math.Min(cards.Fanned ? cards.MaxFanned : 1, cards.Cards.Count) * (cards.Flipped ? 1 : -1);
-        var start = cards.Flipped ? Math.Max(cards.Cards.Count - count - cards.AmountCycled, 0) : -count - 1 - cards.AmountCycled;
+        var start = cards.Flipped ? Math.Max(cards.Cards.Count - count - cards.AmountCycled, 0) : -count - 1 + cards.AmountCycled;
 
         return new CardListVisualState
         {
