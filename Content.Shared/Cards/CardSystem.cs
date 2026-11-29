@@ -155,6 +155,8 @@ public abstract partial class SharedCardSystem : EntitySystem
         if (SplitDeck(cards, new EntityCoordinates(user, Vector2.Zero), selected) is not { } split)
             return;
 
+        ClampAmountCycled(cards);
+
         Hands.PickupOrDrop(user, split, animate: false);
         Popup.PopupCursor(Loc.GetString("comp-stack-split"), user);
         if (TryComp<CardsComponent>(split, out var splitComp))
@@ -201,6 +203,7 @@ public abstract partial class SharedCardSystem : EntitySystem
     {
         var random = SharedRandomExtensions.PredictedRandom(Timing, GetNetEntity(cards));
         random.Shuffle(cards.Comp.Cards);
+        ClampAmountCycled(cards);
         UpdateVisualState(cards);
         Dirty(cards.Owner, cards.Comp);
         return true;
@@ -214,6 +217,7 @@ public abstract partial class SharedCardSystem : EntitySystem
     public bool TryFlipCards(Entity<CardsComponent> cards)
     {
         cards.Comp.Flipped = !cards.Comp.Flipped;
+        ClampAmountCycled(cards);
         UpdateVisualState(cards);
         Dirty(cards.Owner, cards.Comp);
         return true;
@@ -227,6 +231,7 @@ public abstract partial class SharedCardSystem : EntitySystem
     public bool TryFanCards(Entity<CardsComponent> cards)
     {
         cards.Comp.Fanned = !cards.Comp.Fanned;
+        ClampAmountCycled(cards);
         UpdateVisualState(cards);
         // Stack count updated so the deck below the fan shows the correct number of cards
         Dirty(cards.Owner, cards.Comp);
@@ -278,6 +283,8 @@ public abstract partial class SharedCardSystem : EntitySystem
         PlayCardAnimation(cards, (split.Value, recipientStack), GetCardFromIndex(recipientStack.Cards, new List<int> { cardIndex }), playOnUser: true);
         Popup.PopupCursor(Loc.GetString("comp-stack-split"), user.Owner);
 
+        ClampAmountCycled(cards);
+
         UpdateVisualState(cards);
         UpdateVisualState((split.Value, recipientStack));
 
@@ -302,7 +309,23 @@ public abstract partial class SharedCardSystem : EntitySystem
             .PredictedRandom(Timing, GetNetEntity(cards))
             .Next(cards.Comp.Cards.Count);
         TryTakeCard(cards, user, cards.Comp.Cards[randomIndex].CardIndex, out split);
+        ClampAmountCycled(cards);
     }
+
+    public bool TryCycleCards(Entity<CardsComponent> cards, int amount)
+    {
+        if (!cards.Comp.Fanned)
+            return false;
+        cards.Comp.AmountCycled += amount;
+        ClampAmountCycled(cards);
+
+        UpdateVisualState(cards);
+
+        Dirty(cards.Owner, cards.Comp);
+
+        return true;
+    }
+
 
     /// <summary>
     /// Finds the <see cref="CardData"/> in the list of cards whose card index matches the specified value.
@@ -373,5 +396,14 @@ public abstract partial class SharedCardSystem : EntitySystem
     private int GetAvailableSpace(CardsComponent component)
     {
         return GetMaxCount(component) - component.Cards.Count;
+    }
+
+    private void ClampAmountCycled(Entity<CardsComponent> cards)
+    {
+        cards.Comp.AmountCycled = Math.Clamp(
+            cards.Comp.AmountCycled,
+            0,
+            Math.Max(cards.Comp.Fanned ? cards.Comp.Cards.Count - cards.Comp.MaxFanned : 0, 0)
+        );
     }
 }

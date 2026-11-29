@@ -21,7 +21,7 @@ public abstract partial class SharedCardSystem
             return;
 
         args.Handled = true;
-        TryFlipCards(ent);
+        OpenInspectUIPressed(args.User, ent);
     }
 
     // When 'Z' pressed in hands
@@ -193,5 +193,35 @@ public abstract partial class SharedCardSystem
         // Unfans cards put inside containers except hands
         if (ent.Comp.Fanned && !Hands.EnumerateHands(args.Container.Owner).Contains(args.Container.ID))
             TryFanCards(ent);
+    }
+
+    [SubscribeNetworkEvent]
+    private void HandleUIMessage(CardUiActionEvent args)
+    {
+        var cards = GetEntity(args.Target);
+        if (!TryComp<CardsComponent>(cards, out var comp))
+            return;
+        switch (args.Action)
+        {
+            case CardUiAction.TakeCard:
+                TryTakeCard(
+                    (cards, comp),
+                    GetEntity(args.Player),
+                    args.Value,
+                    out _);
+                break;
+            case CardUiAction.CycleCards:
+                TryCycleCards((cards, comp), args.Value);
+                break;
+            case CardUiAction.FlipCards:
+                TryFlipCards((cards, comp));
+                break;
+            case CardUiAction.FanCards:
+                TryFanCards((cards, comp));
+                break;
+            case CardUiAction.ShuffleCards:
+                TryShuffleCards((cards, comp));
+                break;
+        }
     }
 }

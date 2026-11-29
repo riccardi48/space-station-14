@@ -28,3 +28,22 @@ public sealed class CardDropMergeEvent(NetEntity donor, NetEntity recipient) : E
     public readonly NetEntity Donor = donor;
     public readonly NetEntity Recipient = recipient;
 }
+
+[Serializable, NetSerializable]
+public sealed class CardUiActionEvent(NetEntity player, NetEntity target, CardUiAction action, int value) : EntityEventArgs
+{
+    public readonly NetEntity Player = player;
+    public readonly NetEntity Target = target;
+    public readonly CardUiAction Action = action;
+    public readonly int Value = value;
+}
+
+public enum CardUiAction
+{
+    TakeCard,
+    CycleCards,
+    FlipCards,
+    FanCards,
+    ShuffleCards
+}
+

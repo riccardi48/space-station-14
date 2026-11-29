@@ -58,6 +58,9 @@ public sealed partial class CardsComponent : Component
     [DataField, AutoNetworkedField]
     public bool Fanned;
 
+    [DataField, AutoNetworkedField]
+    public int AmountCycled = 0;
+
     /// <summary>
     /// The maximum number of cards that will be shown at once while the deck is fanned.
     /// </summary>

@@ -27,9 +27,48 @@ public sealed partial class CardSystem : SharedCardSystem
     [Dependency] private SharedStorageSystem _storage = default!;
 
 
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        OnCardButtonClicked += args =>
+        {
+            RaisePredictiveEvent(
+                new CardUiActionEvent(GetNetEntity(args.user), GetNetEntity(args.cards.Owner), CardUiAction.TakeCard, args.cardInx)
+            );
+        };
+        OnCycleClick += args =>
+        {
+            RaisePredictiveEvent(new CardUiActionEvent(GetNetEntity(args.user), GetNetEntity(args.cards.Owner), CardUiAction.CycleCards, args.amount));
+        };
+        OnFlipButtonClicked += args =>
+        {
+            RaisePredictiveEvent(new CardUiActionEvent(GetNetEntity(args.user), GetNetEntity(args.cards.Owner), CardUiAction.FlipCards, 0));
+        };
+        OnFanButtonClicked += args =>
+        {
+            RaisePredictiveEvent(new CardUiActionEvent(GetNetEntity(args.user), GetNetEntity(args.cards.Owner), CardUiAction.FanCards, 0));
+        };
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_examineTooltipOpen is not { Visible: true }) return;
+        if (!_examinedEntity.Valid || _playerManager.LocalEntity is not { } player) return;
+
+        if (!_examineSystem.CanExamine(player, _examinedEntity))
+            CloseTooltip();
+    }
+
     protected override void OnCardsDropped(Entity<CardsComponent> ent, ref DroppedEvent args)
     {
         base.OnCardsDropped(ent, ref args);
+
+        if (ent.Owner == _examinedEntity && args.User == _playerManager.LocalEntity)
+            CloseTooltip();
+
         if (_stateManager.CurrentState is not GameplayStateBase screen)
             return;
 
@@ -47,6 +86,11 @@ public sealed partial class CardSystem : SharedCardSystem
 
         if (Timing.IsFirstTimePredicted)
             RaisePredictiveEvent(new CardDropMergeEvent(GetNetEntity(ent.Owner), GetNetEntity(uid)));
+
+        if (!args.User.Valid)
+            return;
+        if (_examineTooltipOpen == null)
+            return;
     }
 
     [SubscribeNetworkEvent]
@@ -89,7 +133,7 @@ public sealed partial class CardSystem : SharedCardSystem
 
         var numCards = Math.Abs(visualState.Count);
 
-        var hiddenCount = ent.Comp.Cards.Count - visualState.Count + 1;
+        var hiddenCount = ent.Comp.Cards.Count - numCards + 1 - ent.Comp.AmountCycled;
         var maxCount = GetMaxCount(ent.Comp);
         ApplyThreshold(ent.Comp.Thresholds, ref hiddenCount, ref maxCount);
 
@@ -100,6 +144,22 @@ public sealed partial class CardSystem : SharedCardSystem
             _sprite.LayerSetRsiState(sprite, layerIndex, ent.Comp.LayerStates[activeState]);
             _sprite.LayerSetVisible(sprite, layerIndex, true);
         }
+
+        hiddenCount = ent.Comp.AmountCycled;
+
+        _sprite.LayerMapReserve(sprite, CardVisualLayers.BaseReverse);
+        if (hiddenCount > 0)
+        {
+            maxCount = GetMaxCount(ent.Comp);
+            ApplyThreshold(ent.Comp.Thresholds, ref hiddenCount, ref maxCount);
+            if (_sprite.LayerMapTryGet(sprite, CardVisualLayers.BaseReverse, out layerIndex, logMissing: true))
+            {
+                var activeState = ContentHelpers.RoundToEqualLevels(hiddenCount, maxCount, ent.Comp.LayerStates.Count);
+                _sprite.LayerSetRsiState(sprite, layerIndex, ent.Comp.LayerStates[activeState]);
+                _sprite.LayerSetVisible(sprite, layerIndex, true);
+            }
+        }
+
 
         // Delete all layers which are not used here
         // Assumes that all layers will have the card before it have a layer
@@ -153,6 +213,20 @@ public sealed partial class CardSystem : SharedCardSystem
             // Moves the stack texture below the left most card
             if (i == 0)
                 TransformLayer(CardVisualLayers.Base, position, rotation, sprite);
+
+            if (i == numCards - 1)
+                TransformLayer(CardVisualLayers.BaseReverse, position, rotation, sprite);
+        }
+
+        if (_examineTooltipOpen is { Visible: true }
+            && _examinedEntity == ent.Owner)
+        {
+            if (((ent.Comp.Fanned && _spriteView?.CurrentCards <= 1)
+            || (!ent.Comp.Fanned && _spriteView?.CurrentCards > 1))
+            && _playerManager.LocalEntity is { } player)
+                OpenInspectUI(player, ent);
+            else
+                _spriteView?.UpdateCards(ent);
         }
     }
 
