@@ -12,6 +12,12 @@ public sealed partial class PerfusionComponent : Component
 
     [DataField, AutoNetworkedField]
     public float? BaseCardiacOutput = 1f;
+    [DataField, AutoNetworkedField]
+    public float Volume = 1f;
+    [DataField, AutoNetworkedField]
+    public float Tone = 1f;
+    [DataField, AutoNetworkedField]
+    public float ActualOutput = 1f;
 
     [DataField, AutoNetworkedField]
     public float Strain = 0f;

@@ -151,6 +151,9 @@ public sealed partial class PerfusionSystem : EntitySystem
 
         ent.Comp.Perfusion = perfusion;
         ent.Comp.BaseCardiacOutput = baseOutput;
+        ent.Comp.Volume = volume;
+        ent.Comp.Tone = tone;
+        ent.Comp.ActualOutput = actualOutput;
         ent.Comp.Strain = compensation.Strain;
         ent.Comp.OxygenSupply = supply;
         ent.Comp.OxygenDemand = demand;
@@ -178,14 +181,26 @@ public sealed partial class PerfusionSystem : EntitySystem
 
     public (int, int) BloodPressure(Entity<PerfusionComponent> ent)
     {
+        float basePulsePressure = ent.Comp.SystolicBase - ent.Comp.DiastolicBase;
+        float baseMAP = ent.Comp.DiastolicBase + (basePulsePressure / 3.0f);
+        float effectiveFlow = MathF.Min(ent.Comp.Volume, ent.Comp.ActualOutput);
+
+        float currentMAP = baseMAP * effectiveFlow * ent.Comp.Tone;
+
+        float currentPulsePressure = basePulsePressure * effectiveFlow;
+
+        float diastolic = currentMAP - (currentPulsePressure / 3.0f);
+        float systolic = diastolic + currentPulsePressure;
+
         var seed = SharedRandomExtensions.HashCodeCombine((int)_timing.CurTick.Value, GetNetEntity(ent).Id);
         var rand = new System.Random(seed);
 
-        var deviationA = rand.Next(-ent.Comp.BloodPressureDeviation, ent.Comp.BloodPressureDeviation);
-        var deviationB = rand.Next(-ent.Comp.BloodPressureDeviation, ent.Comp.BloodPressureDeviation);
+        var deviationA = rand.Next(-ent.Comp.BloodPressureDeviation, ent.Comp.BloodPressureDeviation + 1);
+        var deviationB = rand.Next(-ent.Comp.BloodPressureDeviation, ent.Comp.BloodPressureDeviation + 1);
 
-        var upper = (int)Math.Max((ent.Comp.SystolicBase * ent.Comp.Perfusion + deviationA), 0);
-        var lower = (int)Math.Max((ent.Comp.DiastolicBase * ent.Comp.Perfusion + deviationB), 0);
+        var upper = (int)Math.Max(systolic + deviationA, 0);
+        var lower = (int)Math.Max(diastolic + deviationB, 0);
+        upper = Math.Max(upper, lower);
 
         return (upper, lower);
     }
