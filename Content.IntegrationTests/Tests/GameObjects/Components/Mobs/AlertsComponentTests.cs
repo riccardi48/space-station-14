@@ -24,7 +24,8 @@ public sealed class AlertsComponentTests : GameTest
 
     private static readonly ProtoId<AlertPrototype> Debug1 = "Debug1";
     private static readonly ProtoId<AlertPrototype> Debug2 = "Debug2";
-    private static readonly ProtoId<AlertPrototype> HumanHealth = "HumanHealth";
+    private static readonly ProtoId<AlertPrototype> HeartRate = "HeartRate";
+
 
     [SidedDependency(Side.Client)] private IUserInterfaceManager _cUIManager = default!;
     [SidedDependency(Side.Server)] private IPlayerManager _sPlayerManager = default!;
@@ -86,7 +87,7 @@ public sealed class AlertsComponentTests : GameTest
             Assert.That(clientAlertsUI.AlertContainer.ChildCount, Is.GreaterThanOrEqualTo(3));
             var alertControls = clientAlertsUI.AlertContainer.Children.Select(c => (AlertControl)c);
             var alertIDs = alertControls.Select(ac => ac.Alert.ID).ToArray();
-            var expectedIDs = new[] { HumanHealth, Debug1, Debug2 };
+            var expectedIDs = new[] { HeartRate, Debug1, Debug2 }; // Offbrand
             Assert.That(alertIDs, Is.SupersetOf(expectedIDs));
         });
 
@@ -103,7 +104,7 @@ public sealed class AlertsComponentTests : GameTest
             Assert.That(clientAlertsUI.AlertContainer.ChildCount, Is.GreaterThanOrEqualTo(2));
             var alertControls = clientAlertsUI.AlertContainer.Children.Select(c => (AlertControl)c);
             var alertIDs = alertControls.Select(ac => ac.Alert.ID).ToArray();
-            var expectedIDs = new[] { HumanHealth, Debug2 };
+            var expectedIDs = new[] { HeartRate, Debug2 }; // Offbrand
             Assert.That(alertIDs, Is.SupersetOf(expectedIDs));
         });
     }

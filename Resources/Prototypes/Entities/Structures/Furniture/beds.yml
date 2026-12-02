@@ -80,7 +80,7 @@
     node: medicalbed
   - type: GuideHelp
     guides:
-    - MedicalDoctor
+    - OffbrandPhysician # Offbrand
   - type: AmbientMusicMarkerMedical
 
 - type: entity

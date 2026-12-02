@@ -2,6 +2,7 @@ using Content.Shared.DeviceNetwork;
 using Content.Shared.DoAfter;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
+using Content.Shared._Offbrand.Analyzers; // Offbrand
 
 namespace Content.Shared.Medical.SuitSensors;
 
@@ -35,9 +36,12 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
     public string JobIcon;
     public List<string> JobDepartments;
     public bool IsAlive;
-    public int? TotalDamage;
-    public int? TotalDamageThreshold;
-    public float? DamagePercentage => TotalDamageThreshold == null || TotalDamage == null ? null : TotalDamage / (float) TotalDamageThreshold;
+    // Begin Offbrand Changes
+    // public int? TotalDamage;
+    // public int? TotalDamageThreshold;
+    // public float? DamagePercentage => TotalDamageThreshold == null || TotalDamage == null ? null : TotalDamage / (float) TotalDamageThreshold;
+    public VitalsData? VitalsData;
+    // End Offbrand Changes
     public NetCoordinates? Coordinates;
 
     public bool Equals(SuitSensorStatus other)
@@ -49,8 +53,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
                && Job == other.Job
                && JobIcon == other.JobIcon
                && IsAlive == other.IsAlive
-               && TotalDamage == other.TotalDamage
-               && TotalDamageThreshold == other.TotalDamageThreshold
+               && VitalsData == other.VitalsData
                && Nullable.Equals(Coordinates, other.Coordinates);
     }
 
@@ -69,8 +72,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
         hashCode.Add(Job);
         hashCode.Add(JobIcon);
         hashCode.Add(IsAlive);
-        hashCode.Add(TotalDamage);
-        hashCode.Add(TotalDamageThreshold);
+        hashCode.Add(VitalsData);
         hashCode.Add(Coordinates);
         return hashCode.ToHashCode();
     }

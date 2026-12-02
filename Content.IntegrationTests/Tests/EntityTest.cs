@@ -434,6 +434,7 @@ public sealed class EntityTest : GameTest
             "Actor", // We aren't testing actor components, those need their player session set.
             "BiomeSelection", // Whaddya know, requires config.
             "ActivatableUI", // Requires enum key
+                "Woundable", // Offbrand - we're not doing this on its own
         };
 
         var componentFactory = SEntMan.ComponentFactory;

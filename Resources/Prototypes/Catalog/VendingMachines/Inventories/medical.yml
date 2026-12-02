@@ -8,7 +8,7 @@
       Gauze: 3
       Brutepack: 3
       Ointment: 3
-      Bloodpack: 3
+      ChemistryBottleParacetamol: 3 # Offbrand
   - name: vending-machine-category-medicine
     icon: { entity: ChemistryBottleEpinephrine }
     startingInventory:
@@ -34,6 +34,7 @@
     icon: { entity: ChemistryBottleInaprovaline }
     startingInventory:
       ChemistryBottleInaprovaline: 3
+      ChemistryBottleParacetamol: 3 # Offbrand
       Syringe: 3
       PillTricordrazine: 10
     contrabandInventory:

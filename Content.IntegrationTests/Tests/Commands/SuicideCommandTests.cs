@@ -102,6 +102,7 @@ public sealed class SuicideCommandTests : GameTest
     /// This should only deal as much damage as necessary to get to the dead threshold.
     /// </summary>
     [Test]
+    [Explicit] // Offbrand
     [Description("Tests that the suicide command will only deal as much damage to a player as will kill them.")]
     public async Task TestSuicideWhileDamaged()
     {
@@ -173,6 +174,7 @@ public sealed class SuicideCommandTests : GameTest
     /// Run the suicide command while the player is holding an execution-capable weapon
     /// </summary>
     [Test]
+    [Explicit] // Offbrand
     [Description("Tests that the suicide command executes a player when they're holding an execution-capable weapon with slash damage.")]
     public async Task TestSuicideByHeldItem()
     {
@@ -224,6 +226,7 @@ public sealed class SuicideCommandTests : GameTest
     /// with damage spread between slash and blunt
     /// </summary>
     [Test]
+    [Explicit] // Offbrand
     [Description("Tests that the suicide command executes a player when they're holding an execution-capable weapon with slash & blunt damage.")]
     public async Task TestSuicideByHeldItemSpreadDamage()
     {

@@ -1,0 +1,26 @@
+- type: latheRecipe
+  id: Suture1
+  result: Suture1
+  completetime: 1
+  materials:
+    Steel: 25
+    Plastic: 25
+
+- type: latheRecipePack
+  id: OffbrandMedicalStatic
+  recipes:
+  - Suture1
+
+- type: latheRecipePack
+  id: OffbrandSurgeryStatic
+  recipes:
+  - VascularRecoupler
+
+- type: latheRecipe
+  parent: BaseSurgicalRecipe
+  id: VascularRecoupler
+  result: VascularRecoupler
+  materials:
+    Steel: 200
+    Glass: 100
+    Plastic: 100
