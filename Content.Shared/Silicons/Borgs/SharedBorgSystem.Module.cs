@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Examine;
+using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Localizations;
@@ -25,8 +26,6 @@ public abstract partial class SharedBorgSystem
         SubscribeLocalEvent<SelectableBorgModuleComponent, BorgModuleActionSelectedEvent>(OnSelectableAction);
 
         SubscribeLocalEvent<ItemBorgModuleComponent, ComponentStartup>(OnProvideItemStartup);
-        SubscribeLocalEvent<ItemBorgModuleComponent, BorgModuleSelectedEvent>(OnItemModuleSelected);
-        SubscribeLocalEvent<ItemBorgModuleComponent, BorgModuleUnselectedEvent>(OnItemModuleUnselected);
 
         SubscribeLocalEvent<ComponentBorgModuleComponent, BorgModuleInstalledEvent>(OnComponentModuleInstalled);
         SubscribeLocalEvent<ComponentBorgModuleComponent, BorgModuleUninstalledEvent>(OnComponentModuleUninstalled);
@@ -180,12 +179,13 @@ public abstract partial class SharedBorgSystem
         var selected = chassisComp.SelectedModule;
 
         args.Handled = true;
-        UnselectModule((chassis, chassisComp));
-
-        if (selected != module.Owner)
+        if (selected == module.Owner)
         {
-            SelectModule((chassis, chassisComp), module.Owner);
+            UnselectModule((chassis, chassisComp));
+            return;
         }
+
+        SelectModule((chassis, chassisComp), module.Owner);
     }
     #endregion
 
@@ -195,41 +195,56 @@ public abstract partial class SharedBorgSystem
         _container.EnsureContainer<Container>(module.Owner, module.Comp.HoldingContainer);
     }
 
-    private void OnItemModuleSelected(Entity<ItemBorgModuleComponent> module, ref BorgModuleSelectedEvent args)
+    [SubscribeLocalEvent]
+    private void OnGetHands(Entity<ItemBorgModuleComponent> module, ref BorgModuleRelayedEvent<GetHandsEvent> args)
     {
-        ProvideItems(args.Chassis, module.AsNullable());
-    }
-
-    private void OnItemModuleUnselected(Entity<ItemBorgModuleComponent> module, ref BorgModuleUnselectedEvent args)
-    {
-        RemoveProvidedItems(args.Chassis, module.AsNullable());
-    }
-
-    private void ProvideItems(Entity<BorgChassisComponent?> chassis, Entity<ItemBorgModuleComponent?> module)
-    {
-        if (!Resolve(chassis, ref chassis.Comp) || !Resolve(module, ref module.Comp))
+        if (_timing.ApplyingState)
             return;
 
-        if (!TryComp<HandsComponent>(chassis, out var hands))
+        if (!TryComp<SelectableBorgModuleComponent>(module, out var selectable))
             return;
 
         if (!_container.TryGetContainer(module, module.Comp.HoldingContainer, out var container))
             return;
 
-        var xform = Transform(chassis);
+        if (!selectable.Active)
+        {
+            for (var i = 0; i < module.Comp.Hands.Count; i++)
+            {
+                var handId = $"{GetNetEntity(module.Owner)}-hand-{i}";
+
+                if (_hands.TryGetHeldItem(args.Args.Target, handId, out var held))
+                {
+                    RemComp<UnremoveableComponent>(held.Value);
+                    _container.Insert(held.Value, container);
+                    module.Comp.StoredItems[handId] = held.Value;
+                }
+            }
+            return;
+        }
+
+        var xform = Transform(module);
 
         for (var i = 0; i < module.Comp.Hands.Count; i++)
         {
             var hand = module.Comp.Hands[i];
             var handId = $"{GetNetEntity(module.Owner)}-hand-{i}";
 
-            _hands.AddHand((chassis.Owner, hands), handId, hand.Hand);
+            if (args.Args.FoundHands.TryGetValue(handId, out _))
+                return;
+
+            var data = new HandData()
+            {
+                Hand = hand.Hand,
+            };
+
             EntityUid? item = null;
 
             if (module.Comp.Spawned)
             {
                 if (module.Comp.StoredItems.TryGetValue(handId, out var storedItem))
                 {
+                    module.Comp.StoredItems.Remove(handId);
                     item = storedItem;
                     // DoPickup handles removing the item from the container.
                 }
@@ -241,12 +256,10 @@ public abstract partial class SharedBorgSystem
 
             if (item is { } pickUp)
             {
-                _hands.DoPickup(chassis, handId, pickUp, hands);
-                if (IsItemInHandUnremovable(hand))
-                {
-                    EnsureComp<UnremoveableComponent>(pickUp);
-                }
+                data = data with { ItemInHand = pickUp, Unremovable = IsItemInHandUnremovable(hand) };
             }
+
+            args.Args.FoundHands.Add(handId, data);
         }
 
         module.Comp.Spawned = true;
@@ -261,40 +274,6 @@ public abstract partial class SharedBorgSystem
         return !hand.ForceRemovable && hand.Hand.Whitelist == null && hand.Hand.Blacklist == null;
     }
 
-    private void RemoveProvidedItems(Entity<BorgChassisComponent?> chassis, Entity<ItemBorgModuleComponent?> module)
-    {
-        if (!Resolve(chassis, ref chassis.Comp) || !Resolve(module, ref module.Comp))
-            return;
-
-        if (!TryComp<HandsComponent>(chassis, out var hands))
-            return;
-
-        if (!_container.TryGetContainer(module, module.Comp.HoldingContainer, out var container))
-            return;
-
-        if (TerminatingOrDeleted(module))
-            return;
-
-        for (var i = 0; i < module.Comp.Hands.Count; i++)
-        {
-            var handId = $"{GetNetEntity(module.Owner)}-hand-{i}";
-
-            if (_hands.TryGetHeldItem((chassis.Owner, hands), handId, out var held))
-            {
-                RemComp<UnremoveableComponent>(held.Value);
-                _container.Insert(held.Value, container);
-                module.Comp.StoredItems[handId] = held.Value;
-            }
-            else
-            {
-                module.Comp.StoredItems.Remove(handId);
-            }
-
-            _hands.RemoveHand((chassis.Owner, hands), handId);
-        }
-
-        Dirty(module);
-    }
     #endregion
 
     #region ComponentBorgModule

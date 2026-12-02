@@ -21,4 +21,12 @@ public sealed partial class HandOrganComponent : Component
     /// </summary>
     [DataField(required: true)]
     public Hand Data;
+
+    /// <summary>
+    /// The maximum number of hands that this hand can contribute to.
+    /// A monkey has one usable hand but two hand organs. Each has will have this set to 1.
+    /// Losing one hand would let the monkey use the other one.
+    /// </summary>
+    [DataField]
+    public int MaxNumberOfHandsToReach;
 }

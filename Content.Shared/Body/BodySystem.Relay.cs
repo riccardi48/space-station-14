@@ -5,6 +5,7 @@ using Content.Shared.Cloning.Events;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.Eye.Blinking;
 using Content.Shared.Gibbing;
+using Content.Shared.Hands;
 using Content.Shared.Humanoid;
 using Content.Shared.Medical;
 using Content.Shared.Mobs;
@@ -33,6 +34,8 @@ public sealed partial class BodySystem
 
         SubscribeLocalEvent<BodyComponent, ToggleEyesActionEvent>(RelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, CanSeeAttemptEvent>(RelayBodyEvent);
+
+        SubscribeLocalEvent<BodyComponent, GetHandsEvent>(RelayBodyEvent);
     }
 
     private void RefRelayBodyEvent<T>(EntityUid uid, BodyComponent component, ref T args) where T : struct

@@ -1,5 +1,6 @@
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Hands;
 using Content.Shared.Silicons.Borgs.Components;
 
 namespace Content.Shared.Silicons.Borgs;
@@ -12,6 +13,7 @@ public abstract partial class SharedBorgSystem
 
         // By-Ref events
         SubscribeLocalEvent<BorgChassisComponent, BorgModuleInsertAttemptEvent>(RelayRefToModule);
+        SubscribeLocalEvent<BorgChassisComponent, GetHandsEvent>(RelayRefToModule);
     }
 
     protected void RelayToModule<T>(EntityUid uid, BorgChassisComponent component, T args) where T : EntityEventArgs

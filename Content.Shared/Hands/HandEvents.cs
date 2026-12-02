@@ -157,6 +157,28 @@ namespace Content.Shared.Hands
         }
     }
 
+    [ByRefEvent]
+    public record struct RefreshHandsEvent();
+
+    [ByRefEvent]
+    public sealed class GetHandsEvent : EntityEventArgs
+    {
+        public GetHandsEvent(EntityUid target)
+        {
+            Target = target;
+        }
+        public readonly EntityUid Target;
+        public Dictionary<string, HandData> FoundHands = new();
+    }
+
+    public record struct HandData()
+    {
+        public Hand Hand;
+        public int? MaxNumberOfHandsToReachRestrictions;
+        public EntityUid? ItemInHand;
+        public bool Unremovable;
+    }
+
     /// <summary>
     /// Raised against an item being picked up before it is actually inserted
     /// into the pick-up-ers hand container. This can be handled with side

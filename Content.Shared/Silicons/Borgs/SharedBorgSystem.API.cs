@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Hands;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Player;
@@ -280,7 +281,7 @@ public abstract partial class SharedBorgSystem
             return;
         }
 
-        if (!HasComp<SelectableBorgModuleComponent>(module))
+        if (!TryComp<SelectableBorgModuleComponent>(module.Owner, out var selectable))
         {
             Log.Error($"{ToPrettyString(chassis)} attempted to select invalid module {ToPrettyString(module)}");
             return;
@@ -295,18 +296,22 @@ public abstract partial class SharedBorgSystem
         if (chassis.Comp.SelectedModule == module.Owner)
             return;
 
-        UnselectModule(chassis);
+        selectable.Active = true;
 
-        var ev = new BorgModuleSelectedEvent(chassis);
-        RaiseLocalEvent(module, ref ev);
+        UnselectModule(chassis, false);
+
         chassis.Comp.SelectedModule = module.Owner;
+
+        var ev = new RefreshHandsEvent();
+        RaiseLocalEvent(chassis, ref ev);
+
         Dirty(chassis);
     }
 
     /// <summary>
     /// Unselects a module, removing its provided abilities.
     /// </summary>
-    public void UnselectModule(Entity<BorgChassisComponent?> chassis)
+    public void UnselectModule(Entity<BorgChassisComponent?> chassis, bool refreshHands = true)
     {
         if (LifeStage(chassis) >= EntityLifeStage.Terminating)
             return;
@@ -317,9 +322,17 @@ public abstract partial class SharedBorgSystem
         if (chassis.Comp.SelectedModule == null)
             return;
 
-        var ev = new BorgModuleUnselectedEvent(chassis);
-        RaiseLocalEvent(chassis.Comp.SelectedModule.Value, ref ev);
+        if (!TryComp<SelectableBorgModuleComponent>(chassis.Comp.SelectedModule.Value, out var selectable))
+            return;
+
+        selectable.Active = false;
+
         chassis.Comp.SelectedModule = null;
+        if (refreshHands)
+        {
+            var ev = new RefreshHandsEvent();
+            RaiseLocalEvent(chassis, ref ev);
+        }
         Dirty(chassis);
     }
 }

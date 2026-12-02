@@ -22,6 +22,12 @@ public sealed partial class SelectableBorgModuleComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityUid? ModuleSwapActionEntity;
+
+    /// <summary>
+    /// The sidebar action entity for swapping to this module.
+    /// </summary>
+    [DataField]
+    public bool Active;
 }
 
 /// <summary>

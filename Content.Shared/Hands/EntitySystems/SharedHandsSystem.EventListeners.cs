@@ -1,6 +1,8 @@
 using Content.Shared.Hands.Components;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
+using System.Linq;
 
 namespace Content.Shared.Hands.EntitySystems;
 
@@ -13,6 +15,73 @@ public abstract partial class SharedHandsSystem
     {
         SubscribeLocalEvent<HandsComponent, GetStandUpTimeEvent>(OnStandupArgs);
         SubscribeLocalEvent<HandsComponent, KnockedDownRefreshEvent>(OnKnockedDownRefresh);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshHands(Entity<HandsComponent> ent, ref RefreshHandsEvent args)
+    {
+        if (_timing.ApplyingState)
+            return;
+
+        Dictionary<string, Hand> handsToAdd = new();
+        Dictionary<string, Hand> handsToRemove = new();
+
+        var ev = new GetHandsEvent(ent);
+        RaiseLocalEvent(ent.Owner, ref ev);
+        foreach (var entity in ent.Comp.ExternalProviders)
+        {
+            RaiseLocalEvent(entity, ref ev);
+        }
+
+        while (ev.FoundHands.Count(e => e.Value.MaxNumberOfHandsToReachRestrictions != null) > 0 && ev.FoundHands.All(e => e.Value.MaxNumberOfHandsToReachRestrictions <= ev.FoundHands.Count))
+        {
+            foreach (var (handId, data) in ev.FoundHands)
+            {
+                if (data.MaxNumberOfHandsToReachRestrictions < ev.FoundHands.Count)
+                {
+                    ev.FoundHands.Remove(handId);
+                }
+            }
+        }
+
+        foreach (var (handId, data) in ev.FoundHands)
+        {
+            if (!ent.Comp.Hands.TryGetValue(handId, out _))
+            {
+                handsToAdd.Add(handId, data.Hand);
+                continue;
+            }
+        }
+
+        foreach (var (handId, hand) in ent.Comp.Hands)
+        {
+            if (!ev.FoundHands.TryGetValue(handId, out _) && !ent.Comp.StartingHands.TryGetValue(handId, out _))
+            {
+                handsToRemove.Add(handId, hand);
+                continue;
+            }
+        }
+
+        foreach (var (handId, hand) in handsToRemove)
+        {
+            if (TryGetHeldItem(ent.AsNullable(), handId, out var held))
+                RemComp<UnremoveableComponent>(held.Value);
+            RemoveHand(ent.AsNullable(), handId);
+        }
+        foreach (var (handId, hand) in handsToAdd)
+        {
+            AddHand(ent.AsNullable(), handId, hand);
+        }
+        foreach (var (handId, data) in ev.FoundHands)
+        {
+            if (data.ItemInHand != null)
+            {
+                RemComp<UnremoveableComponent>(data.ItemInHand.Value);
+                DoPickup(ent, handId, data.ItemInHand.Value, ent.Comp);
+                if (data.Unremovable)
+                    EnsureComp<UnremoveableComponent>(data.ItemInHand.Value);
+            }
+        }
     }
 
     /// <summary>
