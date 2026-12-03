@@ -1,3 +1,4 @@
+using Content.Shared._Offbrand.Organs;
 using Content.Shared.Atmos.Rotting;
 using Content.Shared.Chat;
 using Content.Shared.Damage.Systems;
@@ -191,13 +192,24 @@ public abstract partial class SharedDefibrillatorSystem : EntitySystem
     {
         bool failedRevive = true;
         string? message = null;
+        TryComp<HeartDefibrillatableComponent>(target, out var heartDefibrillatable);
         if (_rotting.IsRotten(target))
         {
             message = Loc.GetString("defibrillator-rotten");
         }
-        else if (TryComp<UnrevivableComponent>(target, out var unrevivable) && _mobState.IsDead(target))
+        else if (heartDefibrillatable is null && TryComp<UnrevivableComponent>(target, out var unrevivable) && _mobState.IsDead(target))
         {
             message = Loc.GetString(unrevivable.ReasonMessage);
+        }
+        else if (heartDefibrillatable is not null)
+        {
+            var before = new BeforeTargetDefibrillatedEvent(new());
+            RaiseLocalEvent(target, ref before);
+
+            foreach (var text in before.Messages)
+            {
+                _chat.TrySendInGameICMessage(ent.Owner, Loc.GetString(text), InGameICChatType.Speak, true);
+            }
         }
         else
         {
