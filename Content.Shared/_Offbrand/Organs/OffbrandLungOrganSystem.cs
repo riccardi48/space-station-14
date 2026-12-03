@@ -1,4 +1,3 @@
-using Content.Shared._Offbrand.Medical;
 using Content.Shared._Offbrand.Wounds;
 using Content.Shared.Body;
 using Content.Shared.FixedPoint;
@@ -15,7 +14,6 @@ public sealed partial class OffbrandLungOrganSystem : EntitySystem
 
         SubscribeLocalEvent<OffbrandLungOrganComponent, BodyRelayedEvent<BeforeBreathEvent>>(OnBeforeBreath);
         SubscribeLocalEvent<OffbrandLungOrganComponent, BodyRelayedEvent<BaseLungFunctionEvent>>(OnBaseLungFunction);
-        SubscribeLocalEvent<OffbrandLungOrganComponent, StethoscopeExamineEvent>(OnStethoscopeExamine);
     }
 
     private float BreathVolumeModifier(Entity<OffbrandLungOrganComponent> ent)
@@ -45,32 +43,5 @@ public sealed partial class OffbrandLungOrganSystem : EntitySystem
         var airSupply = Math.Clamp(1f - (asphyxiationAmount.Float() / ent.Comp.AsphyxiationThreshold.Float()), 0, 1);
 
         args.Args = args.Args with { Function = health * airSupply };
-    }
-
-    private void OnStethoscopeExamine(Entity<OffbrandLungOrganComponent> ent, ref StethoscopeExamineEvent args)
-    {
-        var organ = Comp<OrganComponent>(ent);
-        if (organ.Body is not { } body || !TryComp<PerfusionComponent>(body, out var perfusion))
-            return;
-
-        var respiratoryRate = _perfusion.ComputeRespiratoryRateModifier((body, perfusion));
-
-        var damage = Comp<DamageableOrganComponent>(ent);
-
-        if (ent.Comp.StethoscopeDepthDescriptions.HighestMatch(1f - BreathVolumeModifier(ent)) is not { } volume)
-            return;
-
-        if (ent.Comp.StethoscopeRegularityDescriptions.HighestMatch(damage.Damage) is not { } regularity)
-            return;
-
-        if (ent.Comp.StethoscopeSpeedDescriptions.HighestMatch(1f - respiratoryRate) is not { } speed)
-            return;
-
-        var message = Loc.GetString(ent.Comp.StethoscopeDescription,
-            ("volume", volume),
-            ("regularity", regularity),
-            ("speed", speed));
-
-        args.Messages.Add(message);
     }
 }
