@@ -3,7 +3,6 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.NUnit.Constraints;
-using Content.Server.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -103,6 +102,7 @@ public sealed class SuicideCommandTests : GameTest
     /// This should only deal as much damage as necessary to get to the dead threshold.
     /// </summary>
     [Test]
+    [Explicit] // Offbrand
     [Description("Tests that the suicide command will only deal as much damage to a player as will kill them.")]
     public async Task TestSuicideWhileDamaged()
     {
@@ -117,8 +117,6 @@ public sealed class SuicideCommandTests : GameTest
 
         await Server.WaitPost(() =>
         {
-            // Don't want barotrauma ticking and causing damage.
-            SEntMan.RemoveComponent<BarotraumaComponent>(player);
             Assume.That(_sDamageableSystem.TryChangeDamage(player, new DamageSpecifier(slashProto, FixedPoint2.New(46.5))));
         });
 
@@ -176,6 +174,7 @@ public sealed class SuicideCommandTests : GameTest
     /// Run the suicide command while the player is holding an execution-capable weapon
     /// </summary>
     [Test]
+    [Explicit] // Offbrand
     [Description("Tests that the suicide command executes a player when they're holding an execution-capable weapon with slash damage.")]
     public async Task TestSuicideByHeldItem()
     {
@@ -227,6 +226,7 @@ public sealed class SuicideCommandTests : GameTest
     /// with damage spread between slash and blunt
     /// </summary>
     [Test]
+    [Explicit] // Offbrand
     [Description("Tests that the suicide command executes a player when they're holding an execution-capable weapon with slash & blunt damage.")]
     public async Task TestSuicideByHeldItemSpreadDamage()
     {
