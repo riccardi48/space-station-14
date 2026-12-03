@@ -66,7 +66,7 @@ namespace Content.Shared.Atmos
         public const float CellVolume = 2500f;
 
         // Liters in a normal breath
-        public const float BreathVolume = 0.5f;
+        public const float BreathVolume = 0.75f;
 
         // Amount of air to take from a tile
         public const float BreathPercentage = BreathVolume / CellVolume;

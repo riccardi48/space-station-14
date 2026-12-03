@@ -48,6 +48,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared._Offbrand.Wounds; // Offbrand
 
 namespace Content.Server.Zombies;
 
@@ -88,6 +89,8 @@ public sealed partial class ZombieSystem
     private static readonly List<ProtoId<AntagPrototype>> BannableZombiePrototypes = ["Zombie"];
     private static readonly EntProtoId<StatusEffectComponent> ClumsyZombieStatus = "StatusEffectClumsyZombie";
     internal static readonly HashSet<HumanoidVisualLayers> AdditionalZombieLayers = [HumanoidVisualLayers.Tail, HumanoidVisualLayers.HeadSide, HumanoidVisualLayers.HeadTop, HumanoidVisualLayers.Snout];
+    private static readonly EntProtoId AddOnWoundableZombified = "AddOnWoundableZombified"; // Offbrand
+    private static readonly EntProtoId AddOnAnyZombified = "AddOnAnyZombified"; // Offbrand
 
     /// <summary>
     /// Handles an entity turning into a zombie when they die or go into crit
@@ -153,6 +156,13 @@ public sealed partial class ZombieSystem
         RemComp<LegsParalyzedComponent>(target);
         RemComp<ComplexInteractionComponent>(target);
         RemComp<SentienceTargetComponent>(target);
+
+        // Begin Offbrand
+        if (RemComp<WoundableBodyComponent>(target))
+        {
+            throw new InvalidOperationException("Just don't use zombies with Offmed.");
+        }
+        // End Offbrand
 
         // remove the metabolizer from all the body's organs. they're an undead.
         var metabolizerOrgans = _body.EnumerateOrgans<MetabolizerComponent>(target);
@@ -269,11 +279,18 @@ public sealed partial class ZombieSystem
         //The zombie gets the assigned damage weaknesses and strengths
         _damageable.SetDamageModifierSetId(target, "Zombie");
 
+        // Begin Offbrand
+        var allProto = ProtoMan.Index(AddOnAnyZombified);
+        EntityManager.RemoveComponents(target, allProto.Components);
+        EntityManager.AddComponents(target, allProto.Components);
+        // End Offbrand
+
         //This makes it so the zombie doesn't take bloodloss damage.
         //NOTE: they are supposed to bleed, just not take damage
         _bloodstream.SetBloodLossThreshold(target, 0f);
         //Give them zombie blood
         _bloodstream.ChangeBloodReagents(target, zombiecomp.NewBloodReagents);
+        _bloodstream.FlushChemicals(target, 100); // Offbrand
         //Stop their blood from automatically regenerating
         _bloodstream.ChangeBloodRefreshAmount(target, 0f);
         _bloodstream.ChangeBloodIncreaseEnabled(target, false);
@@ -302,6 +319,11 @@ public sealed partial class ZombieSystem
 
         _faction.ClearFactions(target, dirty: false);
         _faction.AddFaction(target, ZombieFaction);
+
+        // Begin Offbrand
+        var rejuv = new Content.Shared.Rejuvenate.RejuvenateEvent();
+        RaiseLocalEvent(target, rejuv);
+        // End Offbrand
 
         //gives it the funny "Zombie ___" name.
         _nameMod.RefreshNameModifiers(target);
