@@ -31,6 +31,7 @@ using Robust.Shared.Prototypes;
 using Content.Shared._Offbrand.Wounds; // Offbrand
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
+using Content.Shared.Body.Systems;
 
 namespace Content.Server.Revenant.EntitySystems;
 
@@ -46,7 +47,7 @@ public sealed partial class RevenantSystem
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private HealthRankingSystem _healthRanking = default!; // Offbrand
+    [Dependency] private HealthSeveritySystem _severity = default!; // Offbrand
 
 
     [Dependency] private EntityQuery<ItemComponent> _itemQuery;
@@ -158,7 +159,7 @@ public sealed partial class RevenantSystem
             return;
         }
 
-        if (!_healthRanking.IsCritical(target) && !HasComp<SleepingComponent>(target)) // Offbrand
+        if (!_severity.IsCritical(target) && !HasComp<SleepingComponent>(target)) // Offbrand
         {
             _popup.PopupEntity(Loc.GetString("revenant-soul-too-powerful"), target, uid);
             return;
@@ -220,7 +221,7 @@ public sealed partial class RevenantSystem
         if (!_mobStateQuery.HasComp(args.Args.Target))
             return;
 
-        if (_mobState.IsAlive(args.Args.Target.Value) || _healthRanking.IsCritical(args.Args.Target.Value)) // Offbrand
+        if (_mobState.IsAlive(args.Args.Target.Value) || _severity.IsCritical(args.Args.Target.Value)) // Offbrand
         {
             _popup.PopupEntity(Loc.GetString("revenant-max-essence-increased"), uid, uid);
             component.EssenceRegenCap += component.MaxEssenceUpgradeAmount;

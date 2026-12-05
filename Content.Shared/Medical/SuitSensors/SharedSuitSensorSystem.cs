@@ -418,7 +418,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
                 goto case SuitSensorMode.SensorVitals;
 
             case SuitSensorMode.SensorVitals:
-                status.IconIndex = _severity.GetDamageSeverity((sensor.User.Value, mobState, null, null), MobState.Alive, 5);
+                status.IconIndex = _severity.GetPainSeverity((sensor.User.Value, null, null), 5);
                 goto case SuitSensorMode.SensorBinary;
 
             case SuitSensorMode.SensorBinary:
