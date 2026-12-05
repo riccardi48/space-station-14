@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Client._Offbrand.BodyVisuals; // Offbrand
 using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
@@ -20,7 +19,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     [Dependency] private DisplacementMapSystem _displacement = default!;
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private BodyAppearanceRelaySystem _relay = default!; // Offbrand
 
     public override void Initialize()
     {
@@ -35,13 +33,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         SubscribeLocalEvent<VisualOrganMarkingsComponent, AfterAutoHandleStateEvent>(OnMarkingsState);
 
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<HumanoidLayerVisibilityChangedEvent>>(OnMarkingsChangedVisibility);
-
-        // Begin Offbrand
-        SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<BodyAppearanceRelayTargetAddedEvent>>(OnVisualRelayTargetAdded);
-        SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<BodyAppearanceRelayTargetRemovedEvent>>(OnVisualRelayTargetRemoved);
-        SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<BodyAppearanceRelayTargetAddedEvent>>(OnMarkingsRelayTargetAdded);
-        SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<BodyAppearanceRelayTargetRemovedEvent>>(OnMarkingsRelayTargetRemoved);
-        // End Offbrand
 
         Subs.CVar(_cfg, CCVars.AccessibilityClientCensorNudity, OnCensorshipChanged, true);
         Subs.CVar(_cfg, CCVars.AccessibilityServerCensorNudity, OnCensorshipChanged, true);
@@ -61,11 +52,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                 continue;
 
             // Begin Offbrand
-            foreach (var target in _relay.GetTargets(body))
-            {
-                RemoveMarkings((ent, markingsComp), target);
-                ApplyMarkings((ent, markingsComp), target);
-            }
+            RemoveMarkings((ent, markingsComp), body);
+            ApplyMarkings((ent, markingsComp), body);
             // End Offbrand
         }
     }
@@ -73,20 +61,14 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(args.Target))
-        {
-            ApplyVisual(ent.AsNullable(), target);
-        }
+        ApplyVisual(ent.AsNullable(), args.Target);
         // End Offbrand
     }
 
     private void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(args.Target))
-        {
-            RemoveVisual(ent, target);
-        }
+        RemoveVisual(ent, args.Target);
         // End Offbrand
     }
 
@@ -98,10 +80,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(body))
-        {
-            ApplyVisual(ent.AsNullable(), target);
-        }
+        ApplyVisual(ent.AsNullable(), body);
         // End Offbrand
     }
 
@@ -167,20 +146,14 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     {
         // Begin Offbrand
         ApplyOrganMarkings(ent);
-        foreach (var target in _relay.GetTargets(args.Target))
-        {
-            ApplyMarkings(ent, target);
-        }
+        ApplyMarkings(ent, args.Target);
         // End Offbrand
     }
 
     private void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(args.Target))
-        {
-            RemoveMarkings(ent, target);
-        }
+            RemoveMarkings(ent, args.Target);
         // End Offbrand
     }
 
@@ -195,11 +168,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(body))
-        {
-            RemoveMarkings(ent, target);
-            ApplyMarkings(ent, target);
-        }
+        RemoveMarkings(ent, body);
+        ApplyMarkings(ent, body);
         // End Offbrand
     }
 
@@ -213,10 +183,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(body))
-        {
-            ApplyVisual(ent.AsNullable(), target);
-        }
+        ApplyVisual(ent.AsNullable(), body);
         // End Offbrand
     }
 
@@ -233,11 +200,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(body))
-        {
-            RemoveMarkings(ent, target);
-            ApplyMarkings(ent, target);
-        }
+        RemoveMarkings(ent, body);
+        ApplyMarkings(ent, body);
         // End Offbrand
     }
 
@@ -251,10 +215,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         // Begin Offbrand
-        foreach (var target in _relay.GetTargets(body))
-        {
-            ApplyVisual(ent.AsNullable(), target);
-        }
+        ApplyVisual(ent.AsNullable(), body);
         // End Offbrand
     }
 
@@ -581,38 +542,13 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                     var layerId = $"{proto.ID}-{rsi.RsiState}";
 
                     // Begin Offbrand
-                    foreach (var target in _relay.GetTargets(args.Body.Owner))
-                    {
-                        if (!_sprite.LayerMapTryGet(target, layerId, out var index, true))
-                            continue;
+                    if (!_sprite.LayerMapTryGet(args.Body.Owner, layerId, out var index, true))
+                        continue;
 
-                        _sprite.LayerSetVisible(target, index, args.Args.Visible);
-                    }
+                    _sprite.LayerSetVisible(args.Body.Owner, index, args.Args.Visible);
                     // End Offbrand
                 }
             }
         }
     }
-
-    // Begin Offbrand
-    private void OnVisualRelayTargetAdded(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<BodyAppearanceRelayTargetAddedEvent> args)
-    {
-        ApplyVisual(ent.AsNullable(), args.Args.Target);
-    }
-
-    private void OnVisualRelayTargetRemoved(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<BodyAppearanceRelayTargetRemovedEvent> args)
-    {
-        RemoveVisual(ent, args.Args.Target);
-    }
-
-    private void OnMarkingsRelayTargetAdded(Entity<VisualOrganMarkingsComponent> ent, ref BodyRelayedEvent<BodyAppearanceRelayTargetAddedEvent> args)
-    {
-        ApplyMarkings(ent, args.Args.Target);
-    }
-
-    private void OnMarkingsRelayTargetRemoved(Entity<VisualOrganMarkingsComponent> ent, ref BodyRelayedEvent<BodyAppearanceRelayTargetRemovedEvent> args)
-    {
-        RemoveMarkings(ent, args.Args.Target);
-    }
-    // End Offbrand
 }

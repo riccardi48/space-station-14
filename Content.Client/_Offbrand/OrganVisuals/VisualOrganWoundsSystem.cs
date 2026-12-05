@@ -1,4 +1,3 @@
-using Content.Client._Offbrand.BodyVisuals;
 using Content.Client.Body;
 using Content.Shared._Offbrand.Organs;
 using Content.Shared._Offbrand.OrganVisuals;
@@ -17,7 +16,6 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
 
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private BodyAppearanceRelaySystem _relay = default!;
     [Dependency] private VisualBodySystem _visualBody = default!;
 
     public override void Initialize()
@@ -27,28 +25,19 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         SubscribeLocalEvent<VisualOrganWoundsComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
         SubscribeLocalEvent<VisualOrganWoundsComponent, OrganGotRemovedEvent>(OnOrganGotRemoved);
         SubscribeLocalEvent<VisualOrganWoundsComponent, WoundableDamageChanged>(OnWoundableOrganDamageChanged);
-
-        SubscribeLocalEvent<VisualOrganWoundsComponent, BodyRelayedEvent<BodyAppearanceRelayTargetAddedEvent>>(OnRelayTargetAdded);
-        SubscribeLocalEvent<VisualOrganWoundsComponent, BodyRelayedEvent<BodyAppearanceRelayTargetRemovedEvent>>(OnRelayTargetRemoved);
-    }
+   }
 
     private void OnOrganGotInserted(Entity<VisualOrganWoundsComponent> ent, ref OrganGotInsertedEvent args)
     {
-        foreach (var target in _relay.GetTargets(args.Target))
-        {
-            SetupLayers(ent, target);
-            UpdateOverlay(ent, target);
-        }
+        SetupLayers(ent, args.Target);
+        UpdateOverlay(ent, args.Target);
 
         UpdateOrganOverlay(ent);
     }
 
     private void OnOrganGotRemoved(Entity<VisualOrganWoundsComponent> ent, ref OrganGotRemovedEvent args)
     {
-        foreach (var target in _relay.GetTargets(args.Target))
-        {
-            RemoveLayers(ent, target);
-        }
+        RemoveLayers(ent, args.Target);
     }
 
     private bool SetupLayers(Entity<VisualOrganWoundsComponent> ent, Entity<SpriteComponent?> target)
@@ -199,20 +188,6 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
-        foreach (var target in _relay.GetTargets(body))
-        {
-            UpdateOverlay(ent, target);
-        }
-    }
-
-    private void OnRelayTargetAdded(Entity<VisualOrganWoundsComponent> ent, ref BodyRelayedEvent<BodyAppearanceRelayTargetAddedEvent> args)
-    {
-        SetupLayers(ent, args.Args.Target);
-        UpdateOverlay(ent, args.Args.Target);
-    }
-
-    private void OnRelayTargetRemoved(Entity<VisualOrganWoundsComponent> ent, ref BodyRelayedEvent<BodyAppearanceRelayTargetRemovedEvent> args)
-    {
-        RemoveLayers(ent, args.Args.Target);
+        UpdateOverlay(ent, body);
     }
 }
