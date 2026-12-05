@@ -22,8 +22,6 @@
     message: fracture-applied
     visualType: MediumCaution
   - type: HandIncapacitationStatusEffect
-  - type: PalpationDescription
-    description: palpation-broken-bone
 
 - type: entity
   parent: WoundInternalBase
@@ -39,8 +37,6 @@
     message: cut-tendon-applied
     visualType: MediumCaution
   - type: HandIncapacitationStatusEffect
-  - type: PalpationDescription
-    description: palpation-cut-tendon
 
 - type: entity
   parent: WoundInternalBase
@@ -65,5 +61,3 @@
   - type: PopupOnAppliedStatusEffect
     message: arterial-bleeding-applied
     visualType: MediumCaution
-  - type: PalpationDescription
-    description: palpation-arterial-bleeding

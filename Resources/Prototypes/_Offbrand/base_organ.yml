@@ -94,9 +94,6 @@
   - type: OffbrandLungOrgan
     asphyxiationDamage: Asphyxiation
     asphyxiationThreshold: 100
-  - type: OffbrandDamageableOrganSounds
-    descriptions:
-      25: OffbrandLungStruggleSounds
   - type: DamageOnInhaledAirOrgan
     heatCoefficient: 0.005
     heatConstant: -1.375
@@ -236,7 +233,6 @@
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganParent
   - OffbrandOrganChild
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableHead
 
 - type: entity
@@ -245,7 +241,6 @@
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
   - OffbrandOrganParent
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableArmLeft
 
 - type: entity
@@ -253,7 +248,6 @@
   parent:
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableFootLeft
 
 - type: entity
@@ -261,7 +255,6 @@
   parent:
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableHandLeft
 
 - type: entity
@@ -270,7 +263,6 @@
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
   - OffbrandOrganParent
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableLegLeft
 
 - type: entity
@@ -279,7 +271,6 @@
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
   - OffbrandOrganParent
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableArmRight
 
 - type: entity
@@ -287,7 +278,6 @@
   parent:
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableFootRight
 
 - type: entity
@@ -295,7 +285,6 @@
   parent:
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableHandRight
 
 - type: entity
@@ -304,7 +293,6 @@
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganChild
   - OffbrandOrganParent
-  - OffbrandOrganPalpatable
   id: OffbrandOrganWoundableLegRight
 
 - type: entity
@@ -313,22 +301,6 @@
   - OffbrandOrganWoundableVisuals
   - OffbrandOrganParent
   id: OffbrandOrganWoundableTorso
-
-- type: entity
-  abstract: true
-  id: OffbrandOrganPalpatable
-  components:
-  - type: PalpatableOrgan
-    pulseQualities:
-      0.05: Weakest
-      0.25: Weak
-      0.5: SlightlyWeak
-      0.95: Normal
-    pulseSpeeds:
-      0: palpation-pulse.normal
-      0.25: palpation-pulse.fast
-      0.75: palpation-pulse.veryfast
-      1: palpation-pulse.dangerous
 
 - type: entity
   abstract: true
