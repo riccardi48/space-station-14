@@ -20,6 +20,7 @@
       SecurityWhistle: 5
       Flash: 5
       Tourniquet: 5
+      TourniquetOffbrand: 5 # Offbrand
       FlashlightSeclite: 5
       ClothingBeltSecurityWebbing: 5
       CombatKnife: 3

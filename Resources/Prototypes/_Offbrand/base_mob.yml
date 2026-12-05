@@ -1,6 +1,7 @@
 - type: entity
-  abstract: true
+  save: false
   id: BaseMobWoundable
+  abstract: true
   components:
   - type: StatusEffectContainer
   - type: WoundableBody
@@ -19,8 +20,10 @@
         Shock: -0.5
   - type: Deathgasp
   - type: Damageable
+  - type: DamageOverlay
   - type: RadiationReceiver
   - type: Stamina
+  - type: StunVisuals
   - type: MobState
   - type: DamageOnHighSpeedImpact
     damage:
@@ -136,23 +139,6 @@
       70: StatusEffectCriticalBrainDamage
     oxygenEffectThresholds:
       0: StatusEffectBrainNoOxygen
-    aliveDamageIcons:
-    - HealthIconNormal7
-    - HealthIconNormal6
-    - HealthIconNormal5
-    - HealthIconNormal4
-    - HealthIconNormal3
-    - HealthIconNormal2
-    - HealthIconNormal1
-    criticalDamageIcons:
-    - HealthIconCritical7
-    - HealthIconCritical6
-    - HealthIconCritical5
-    - HealthIconCritical4
-    - HealthIconCritical3
-    - HealthIconCritical2
-    - HealthIconCritical1
-    deadIcon: HealthIconBrainDead
   # TODO: kill?
   # - type: BrainGaspThresholds
   #   messageThresholds:

@@ -104,6 +104,7 @@
       - id: Brutepack
       - id: Ointment
       - id: Gauze
+      - id: ChemistryBottleParacetamol # Offbrand
       - id: Bloodpack
     - id: SyndicateBusinessCard
       weight: 0.5
@@ -162,4 +163,4 @@
     - !type:NestedSelector
       tableId: SyndieMaintLoot
       weight: 0.5
-      
+

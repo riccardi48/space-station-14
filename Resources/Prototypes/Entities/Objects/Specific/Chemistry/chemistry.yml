@@ -631,6 +631,7 @@
         acts: [ "Destruction" ]
   - type: SolutionSpiker
     sourceSolution: food
+    ignoreEmpty: true # Offbrand
   - type: Extractable
     grindableSolutionName: food
   - type: StaticPrice

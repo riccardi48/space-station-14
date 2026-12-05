@@ -39,6 +39,9 @@
     - id: Brutepack1
       amount: !type:RangeNumberSelector
         range: 1, 4
+    - id: ChemistryBottleParacetamol # Offbrand
+      amount: !type:RangeNumberSelector
+        range: 1, 4
     - id: Bloodpack1
       amount: !type:RangeNumberSelector
         range: 1, 4

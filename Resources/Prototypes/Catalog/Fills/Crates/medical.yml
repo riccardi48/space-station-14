@@ -14,6 +14,8 @@
           amount: 2
         - id: Bloodpack
           amount: 2
+        - id: ChemistryBottleParacetamol # Offbrand
+          amount: 2
         - id: BoxLatexGloves
         - id: BoxSterileMask
         - id: BoxMouthSwab

@@ -10,10 +10,12 @@
   parent:
   - BaseMob
   - MobCombat
-  - MobDamageable
+  # - MobDamageable # Offbrand - no thresholds
   - MobPolymorphable
   - StripableInventoryBase
   - BaseSpeciesAppearance
+  - BaseMobWoundable # Offbrand
+  - BaseMobPain # Offbrand
   id: BaseSpeciesMobNoCrawl
   save: false
   components:
@@ -161,13 +163,17 @@
 - type: entity
   abstract: true
   parent:
-  - MobBloodstream
+  # - MobBloodstream - Offbrand - we're doing our own thign with this
   - MobRespirator
   - MobAtmosStandard
   - MobFlammable
   - BaseSpeciesMobNoCrawl
   - BaseMobDestructible
   - BaseHungerThirstSlowdown
+  - BaseMobPerfusion # Offbrand
+  - BaseMobBrain # Offbrand
+  - BaseMobCryostasis # Offbrand
+  - BaseMobLungDamage # Offbrand
   id: BaseSpeciesMobOrganicNoCrawl
   save: false
   components:
@@ -182,16 +188,18 @@
       types:
         Blunt: 0.50
         Heat: 0.1
-  - type: PassiveDamage
-    intervalHaltOnDamageTaken: 5s
-    allowedStates:
-    - Alive
-    damage:
-      types:
-        Heat: -0.07
-        Blunt: -0.05
-        Piercing: -0.05
-        Slash: -0.05
+  # Start Offbrand - we handle this
+  # - type: PassiveDamage
+  #  intervalHaltOnDamageTaken: 5s
+  #   allowedStates:
+  #   - Alive
+  #   damage:
+  #     types:
+  #       Heat: -0.07
+  #       Blunt: -0.05
+  #       Piercing: -0.05
+  #       Slash: -0.05
+  # End Offbrand - we handle this
   - type: Fingerprint
   - type: Blindable
   - type: Temperature

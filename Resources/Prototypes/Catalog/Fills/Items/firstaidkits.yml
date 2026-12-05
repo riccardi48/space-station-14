@@ -97,6 +97,7 @@
         children:
         - id: MedicatedSuture
         - id: RegenerativeMesh
+        - id: ChemistryBottleTramadol # Offbrand
         - id: Bloodpack
           amount: 2
 
@@ -113,6 +114,7 @@
         - id: RegenerativeMesh
         - id: SyringeEphedrine
         - id: SyringeSaline
+        - id: SyringeOxycodone # Offbrand
         - id: BruteAutoInjector
         - id: BurnAutoInjector
 
