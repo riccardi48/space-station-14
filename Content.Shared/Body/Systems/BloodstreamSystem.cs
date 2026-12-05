@@ -41,6 +41,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private MetabolizerSystem _metabolizer = default!;
+    [Dependency] private HealthSeveritySystem _severity = default!;
 
     public override void Update(float frameTime)
     {
@@ -550,17 +551,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BleedAmount));
 
-        // Begin Offbrand
-        var bleedLevel = EffectiveBleedLevel((ent, ent.Comp));
+        var severity = (short)(_severity.GetBleedSeverity(ent.Owner,
+                _alertsSystem.GetSeverityRange(ent.Comp.BleedingAlert))
+                + _alertsSystem.GetMinSeverity(ent.Comp.BleedingAlert));
 
-        if (bleedLevel == 0)
+        if (severity == 0)
             _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
         else
         {
-            var severity = (short)Math.Clamp(Math.Round(bleedLevel, MidpointRounding.ToZero), 0, 10);
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
         }
-        // End Offbrand
 
         return true;
     }
