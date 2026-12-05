@@ -160,7 +160,7 @@ public sealed partial class VisualOrganWoundsSystem : EntitySystem
         var bandageThresholdIndex = ent.Comp.BandageThresholds.BinarySearch(woundable.TendedDamage.GetTotal());
 
         if (bandageThresholdIndex < -1)
-            bandageThresholdIndex = ~bandageThresholdIndex;
+            bandageThresholdIndex = ~bandageThresholdIndex - 1;
 
         if (bandageThresholdIndex == -1)
         {
