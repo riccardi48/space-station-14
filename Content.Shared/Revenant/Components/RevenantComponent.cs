@@ -213,6 +213,7 @@ public sealed partial class RevenantComponent : Component
     public string HarvestingState = "harvesting";
     #endregion
 
+    /// <summary>
     /// Offbrand - how much cold damage to deal on harvest
     /// </summary>
     [DataField]
@@ -223,7 +224,7 @@ public sealed partial class RevenantComponent : Component
             { "Cold", 200 },
         }
     };
-    
+
     /// <summary>
     /// The scaling for passively chilling surroundings.
     /// </summary>
