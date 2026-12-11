@@ -311,10 +311,13 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         if (!Resolve(target, ref target.Comp))
             return;
 
-        if (appliedMarkingsByTarget == null && TryComp<VisualBodyClientComponent>(uid, out var clientComponent))
+        if (appliedMarkingsByTarget == null)
+        {
+            if (!TryComp<VisualBodyClientComponent>(uid, out var clientComponent))
+                return;
+
             appliedMarkingsByTarget = clientComponent.AppliedMarkingsByTarget;
-        else
-            return;
+        }
 
         if (!appliedMarkingsByTarget.Remove(target.Owner, out var appliedMarkings))
             return;
