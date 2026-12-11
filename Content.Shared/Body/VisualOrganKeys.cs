@@ -8,7 +8,10 @@ public enum VisualOrganKeys
     Body,
     Layer,
     Sprite,
-    Markings,
-    HiddenLayers,
     Displacement,
+    Markings,
+    CensorMarkings,
+    HiddenLayers,
+    MarkingsDisplacement,
+    ForceUpdate,
 }

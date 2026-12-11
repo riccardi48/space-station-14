@@ -17,7 +17,9 @@ public sealed partial class VisualBodyClientComponent : Component
     public Sex? Sex = null;
     public Color? Color = null;
     public List<Marking> Markings = new();
+    public List<Marking> CensorMarkings = new();
     public List<Enum> HiddenLayers = new();
+    public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
     public DisplacementData? Displacement = null;
-    public Dictionary<Enum, DisplacementData>? MarkingsDisplacement = null;
+    public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
 }

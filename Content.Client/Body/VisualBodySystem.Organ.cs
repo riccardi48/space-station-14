@@ -105,13 +105,22 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
             clientComp.Sprite = sprite;
         }
 
+        args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
+        if (forceUpdate)
+        {
+            change = true;
+            AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
+        }
+
         if (!change || clientComp.Layer == null || clientComp.Sprite == null)
             return;
 
         var bodyEnt = GetEntity(clientComp.Body);
 
         if (bodyEnt != null)
+        {
             ApplyVisual(bodyEnt.Value, clientComp.Layer, clientComp.Sprite, clientComp.Displacement);
+        }
     }
 
     private void ApplyVisual(Entity<SpriteComponent?> target, Enum layer, PrototypeLayerData data, DisplacementData? displacement)

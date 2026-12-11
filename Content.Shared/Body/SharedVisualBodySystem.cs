@@ -140,6 +140,11 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         ent.Comp.Markings = markings;
         ent.Comp.MarkingsDisplacement = displacement.ShallowClone();
         ent.Comp.HideableLayers = hideability;
+        _appearance.SetData(ent, VisualOrganKeys.Markings, markings);
+        if (displacement != null)
+            _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, displacement);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement);
         Dirty(ent);
     }
 
@@ -242,6 +247,56 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     {
         _appearance.RemoveData(ent, VisualOrganKeys.Body);
     }
+
+    [SubscribeLocalEvent]
+    private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
+    {
+        if (Comp<OrganComponent>(ent).Body is { } body)
+            _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(body));
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Body);
+    }
+
+    [SubscribeLocalEvent]
+    protected virtual void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
+    {
+        _appearance.RemoveData(ent, VisualOrganKeys.Body);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMarkingsChangedVisibility(Entity<VisualOrganMarkingsComponent> ent, ref BodyRelayedEvent<HumanoidLayerVisibilityChangedEvent> args)
+    {
+        if (!ent.Comp.HideableLayers.Contains(args.Args.Layer))
+            return;
+
+        // This hurts.
+        args.Args = args.Args with { ShouldHide = true };
+
+        if (!_appearance.TryGetData<List<Enum>>(ent, VisualOrganKeys.HiddenLayers, out var hiddenLayers))
+            hiddenLayers = new();
+
+        foreach (var markings in ent.Comp.Markings.Values)
+        {
+            foreach (var marking in markings)
+            {
+                if (!_marking.TryGetMarking(marking, out var proto))
+                    continue;
+
+                if (proto.BodyPart != args.Args.Layer
+                    && !(ent.Comp.DependentHidingLayers.TryGetValue(args.Args.Layer, out var dependent)
+                        && dependent.Contains(proto.BodyPart)))
+                    continue;
+
+                var bodyEnt = args.Body.Owner;
+                var visible = args.Args.Visible;
+                if (visible)
+                    hiddenLayers.Remove(proto.BodyPart);
+                else if (!hiddenLayers.Contains(proto.BodyPart))
+                    hiddenLayers.Add(proto.BodyPart);
+            }
+        }
+    }
+
 }
 
 /// <summary>

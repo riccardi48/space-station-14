@@ -44,12 +44,6 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
-
-    /// <summary>
-    /// Client only - the last markings applied by this component
-    /// </summary>
-    [ViewVariables]
-    public List<Marking> AppliedMarkings = new();
 }
 
 /// <summary>
