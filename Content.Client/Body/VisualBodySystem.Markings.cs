@@ -51,7 +51,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             clientComp.Body = body;
         }
 
-        args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings);
+        args.TryGetData<Dictionary<HumanoidVisualLayers, List<Marking>>>(VisualOrganKeys.Markings, out var markings);
         if (clientComp.Markings != markings)
         {
             change = true;
@@ -95,7 +95,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
 
         if (bodyEnt != null)
         {
-            RemoveMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
+            RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
             ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, clientComp.Layer, clientComp.Markings, clientComp.CensorMarkings, clientComp.HiddenLayers, clientComp.MarkingsDisplacement);
         }
     }
@@ -108,7 +108,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     private void ApplyMarkings(Entity<SpriteComponent?> target,
         Dictionary<EntityUid, List<Marking>> appliedMarkingsByTarget,
         Enum layer,
-        List<Marking> markings,
+        Dictionary<HumanoidVisualLayers, List<Marking>> markings,
         List<Marking> censorMarkings,
         List<Enum> hiddenLayers,
         Dictionary<HumanoidVisualLayers, DisplacementData> markingsDisplacement)
@@ -131,17 +131,20 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             ApplyMarkingLayers(target, organIndex, marking, proto, displacement);
             applied.Add(marking);
 
-            UpdateMarkingLayerVisibility(proto, target, hiddenLayers.Contains(proto.BodyPart));
+            UpdateMarkingLayerVisibility(proto, target, !hiddenLayers.Contains(proto.BodyPart));
         }
 
         appliedMarkingsByTarget[target.Owner] = applied;
     }
 
-    private IEnumerable<Marking> AllMarkings(List<Marking> markings, List<Marking> censorMarkings)
+    private IEnumerable<Marking> AllMarkings(Dictionary<HumanoidVisualLayers, List<Marking>> markingsByLayer, List<Marking> censorMarkings)
     {
-        foreach (var marking in markings)
+        foreach (var markings in markingsByLayer.Values)
         {
-            yield return marking;
+            foreach (var marking in markings)
+            {
+                yield return marking;
+            }
         }
 
         var censorNudity = _cfg.GetCVar(CCVars.AccessibilityClientCensorNudity) || _cfg.GetCVar(CCVars.AccessibilityServerCensorNudity);
@@ -153,6 +156,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             yield return marking;
         }
     }
+
 
     /// <summary>
     ///     Add sprite layers over a sprite layer of the target entity from a marking prototype.
@@ -302,12 +306,12 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     /// </summary>
     /// <param name="ent">An organ with markings applied to it.</param>
     /// <param name="target">The visual body of the entity.</param>
-    public void RemoveMarkings(Entity<SpriteComponent?> target, Dictionary<EntityUid, List<Marking>>? appliedMarkingsByTarget = null)
+    public void RemoveMarkings(EntityUid uid, Entity<SpriteComponent?> target, Dictionary<EntityUid, List<Marking>>? appliedMarkingsByTarget = null)
     {
         if (!Resolve(target, ref target.Comp))
             return;
 
-        if (appliedMarkingsByTarget == null && TryComp<VisualBodyClientComponent>(target, out var clientComponent))
+        if (appliedMarkingsByTarget == null && TryComp<VisualBodyClientComponent>(uid, out var clientComponent))
             appliedMarkingsByTarget = clientComponent.AppliedMarkingsByTarget;
         else
             return;

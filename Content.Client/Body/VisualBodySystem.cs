@@ -29,8 +29,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void OnCensorshipChanged(bool value)
     {
-        var query = AllEntityQuery<OrganComponent, VisualOrganMarkingsComponent>();
-        while (query.MoveNext(out var ent, out var organComp, out var markingsComp))
+        var query = AllEntityQuery<VisualOrganMarkingsComponent>();
+        while (query.MoveNext(out var ent, out var _))
         {
             _appearance.SetData(ent, VisualOrganKeys.ForceUpdate, true);
         }
@@ -47,6 +47,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     {
         base.OnMarkingsGotRemoved(ent, ref args);
 
-        _organMarkingsVisualizer.RemoveMarkings(args.Target);
+        _organMarkingsVisualizer.RemoveMarkings(ent, args.Target);
     }
 }

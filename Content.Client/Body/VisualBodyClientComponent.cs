@@ -16,7 +16,7 @@ public sealed partial class VisualBodyClientComponent : Component
     public PrototypeLayerData? Sprite = null;
     public Sex? Sex = null;
     public Color? Color = null;
-    public List<Marking> Markings = new();
+    public Dictionary<HumanoidVisualLayers, List<Marking>> Markings = new();
     public List<Marking> CensorMarkings = new();
     public List<Enum> HiddenLayers = new();
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();

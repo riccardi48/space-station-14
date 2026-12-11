@@ -44,6 +44,16 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
     }
 
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<VisualOrganMarkingsComponent> ent, ref ComponentStartup args)
+    {
+        _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings);
+        if (ent.Comp.MarkingsDisplacement != null)
+            _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.MarkingsDisplacement);
+    }
+
     private List<Marking> ResolveMarkings(List<Marking> markings, Color? skinColor, Color? eyeColor, Dictionary<Enum, MarkingsAppearance> appearances)
     {
         var resolved = new List<Marking>();
@@ -206,6 +216,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         var groupProto = ProtoMan.Index(ent.Comp.MarkingData.Group);
         var organMarkings = ent.Comp.Markings.ShallowClone();
+        List<Marking> censorMarkings = new();
 
         foreach (var layer in ent.Comp.MarkingData.Layers)
         {
@@ -224,6 +235,27 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
             organMarkings[layer] = okSet;
         }
+
+        var group = ProtoMan.Index(ent.Comp.MarkingData.Group);
+        foreach (var layer in ent.Comp.MarkingData.Layers)
+        {
+            if (!group.Limits.TryGetValue(layer, out var layerLimits))
+                continue;
+
+            if (layerLimits.NudityDefault.Count < 1)
+                continue;
+
+            var markings = ent.Comp.Markings.GetValueOrDefault(layer) ?? [];
+            if (markings.Any(marking => _marking.TryGetMarking(marking, out var proto) && proto.BodyPart == layer))
+                continue;
+
+            foreach (var marking in layerLimits.NudityDefault)
+            {
+                censorMarkings.Add(new(marking, 1));
+            }
+        }
+
+        _appearance.SetData(ent, VisualOrganKeys.CensorMarkings, censorMarkings);
 
         var profile = Comp<VisualOrganComponent>(ent).Profile;
         var resolved = organMarkings.ToDictionary(
