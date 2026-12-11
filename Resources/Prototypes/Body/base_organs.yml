@@ -21,6 +21,7 @@
   parent: BaseItem
   components:
   - type: Organ
+  - type: Appearance
 
 - type: entity
   id: OrganBaseOrganic

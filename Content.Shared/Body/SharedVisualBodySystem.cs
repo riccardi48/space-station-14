@@ -15,7 +15,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 {
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private SharedContainerSystem _container = default!;
-
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -27,6 +27,21 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
 
         InitializeModifiers();
         InitializeInitial();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
+    {
+        _appearance.SetData(ent, VisualOrganKeys.Layer, ent.Comp.Layer);
+        if (ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes))
+            ent.Comp.Data.Color = ent.Comp.Profile.EyeColor;
+        else
+            ent.Comp.Data.Color = ent.Comp.Profile.SkinColor;
+        if (ent.Comp.Displacement != null)
+            _appearance.SetData(ent, VisualOrganKeys.Displacement, ent.Comp.Displacement.Value.Id);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Displacement);
+        _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
     }
 
     private List<Marking> ResolveMarkings(List<Marking> markings, Color? skinColor, Color? eyeColor, Dictionary<Enum, MarkingsAppearance> appearances)
@@ -99,6 +114,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     protected virtual void SetOrganColor(Entity<VisualOrganComponent> ent, Color color)
     {
         ent.Comp.Data.Color = color;
+        _appearance.SetData(ent, VisualOrganKeys.Sprite, ent.Comp.Data);
         Dirty(ent);
     }
 
@@ -106,6 +122,11 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     {
         ent.Comp.Data = data;
         ent.Comp.Displacement = displacement;
+        _appearance.SetData(ent, VisualOrganKeys.Sprite, data);
+        if (displacement != null)
+            _appearance.SetData(ent, VisualOrganKeys.Displacement, displacement.Value.Id);
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Displacement);
         Dirty(ent);
     }
 
@@ -205,6 +226,21 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             kvp => ResolveMarkings(kvp.Value, profile.SkinColor, profile.EyeColor, groupProto.Appearances));
 
         SetOrganMarkings(ent, resolved, ent.Comp.MarkingsDisplacement);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
+    {
+        if (Comp<OrganComponent>(ent).Body is { } body)
+            _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(body));
+        else
+            _appearance.RemoveData(ent, VisualOrganKeys.Body);
+    }
+
+    [SubscribeLocalEvent]
+    protected virtual void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
+    {
+        _appearance.RemoveData(ent, VisualOrganKeys.Body);
     }
 }
 
