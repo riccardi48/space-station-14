@@ -1,22 +1,15 @@
-using System.Linq;
 using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
-using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid.Markings;
-using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
 using Robust.Shared.Configuration;
-using Robust.Shared.Utility;
 
 namespace Content.Client.Body;
 
 public sealed partial class VisualBodySystem : SharedVisualBodySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private DisplacementMapSystem _displacement = default!;
-    [Dependency] private MarkingManager _marking = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private VisualOrganVisualizer _organVisualizer = default!;
     [Dependency] private VisualOrganMarkingsVisualizer _organMarkingsVisualizer = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;

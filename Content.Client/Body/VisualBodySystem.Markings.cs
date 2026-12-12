@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
@@ -6,11 +5,9 @@ using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
-using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-
+using System.Linq;
 namespace Content.Client.Body;
 
 public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<VisualOrganMarkingsComponent>
@@ -71,14 +68,13 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
                 clientComp.CensorMarkings = new();
         }
 
-        args.TryGetData<List<Enum>>(VisualOrganKeys.HiddenLayers, out var hiddenLayers);
-        if (clientComp.HiddenLayers != hiddenLayers)
+        args.TryGetData<HumanoidVisualLayersWrapper>(VisualOrganKeys.HiddenLayers, out var hidden);
+        var layers = hidden?.Layers ?? Array.Empty<HumanoidVisualLayers>();
+
+        if (!clientComp.HiddenLayers.SequenceEqual(layers))
         {
             change = true;
-            if (hiddenLayers != null)
-                clientComp.HiddenLayers = hiddenLayers;
-            else
-                clientComp.HiddenLayers = new();
+            clientComp.HiddenLayers = new List<HumanoidVisualLayers>(layers);
         }
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
@@ -96,7 +92,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         if (bodyEnt != null)
         {
             RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
-            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, clientComp.Layer, clientComp.Markings, clientComp.CensorMarkings, clientComp.HiddenLayers, clientComp.MarkingsDisplacement);
+            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, clientComp.Layer, clientComp.Markings, clientComp.CensorMarkings, clientComp.HiddenLayers.ToHashSet(), clientComp.MarkingsDisplacement);
         }
     }
 
@@ -110,9 +106,16 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         Enum layer,
         Dictionary<HumanoidVisualLayers, List<Marking>> markings,
         List<Marking> censorMarkings,
-        List<Enum> hiddenLayers,
+        HashSet<HumanoidVisualLayers> hiddenLayers,
         Dictionary<HumanoidVisualLayers, DisplacementData> markingsDisplacement)
     {
+        var sublayers = hiddenLayers
+                .OfType<HumanoidVisualLayers>()
+                .SelectMany(HumanoidVisualLayersExtension.Sublayers)
+                .ToList();
+
+        hiddenLayers.UnionWith(sublayers.Cast<HumanoidVisualLayers>());
+
         if (!Resolve(target, ref target.Comp))
             return;
 

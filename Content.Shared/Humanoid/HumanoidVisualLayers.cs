@@ -37,4 +37,35 @@ namespace Content.Shared.Humanoid
         Fire,
 
     }
+
+    [Serializable, NetSerializable]
+    public sealed class HumanoidVisualLayersWrapper : ICloneable, IEquatable<HumanoidVisualLayersWrapper>
+    {
+        public readonly HumanoidVisualLayers[] Layers;
+
+        public HumanoidVisualLayersWrapper(HumanoidVisualLayers[] layers)
+        {
+            Layers = layers;
+        }
+
+        public object Clone()
+        {
+            return new HumanoidVisualLayersWrapper((HumanoidVisualLayers[]) Layers.Clone());
+        }
+
+        public bool Equals(HumanoidVisualLayersWrapper? other)
+        {
+            return other != null && Layers.AsSpan().SequenceEqual(other.Layers);
+        }
+
+        public override bool Equals(object? obj) => obj is HumanoidVisualLayersWrapper other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            foreach (var layer in Layers)
+                hash.Add(layer);
+            return hash.ToHashCode();
+        }
+    }
 }

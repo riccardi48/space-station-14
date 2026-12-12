@@ -90,7 +90,7 @@
       state: head
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
+    - Hair
     markingData:
       layers:
       - Head

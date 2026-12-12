@@ -30,13 +30,7 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// Layers that are eligible for hiding based on e.g. clothing
     /// </summary>
     [DataField, AutoNetworkedField, AlwaysPushInheritance]
-    public HashSet<Enum> HideableLayers = new();
-
-    /// <summary>
-    /// A dictionary of layers to other layers that visually depend on them for hiding, e.g. SnoutCover depends on Snout
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public Dictionary<Enum, HashSet<Enum>> DependentHidingLayers = new();
+    public HashSet<HumanoidVisualLayers> HideableLayers = new();
 
     /// <summary>
     /// Optional displacement data for this organ to apply to markings.

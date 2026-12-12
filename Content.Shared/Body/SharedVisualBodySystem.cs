@@ -145,7 +145,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         SetOrganMarkings(ent, markings, displacement, ent.Comp.HideableLayers);
     }
 
-    protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement, HashSet<Enum> hideability)
+    protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement, HashSet<HumanoidVisualLayers> hideability)
     {
         ent.Comp.Markings = markings;
         ent.Comp.MarkingsDisplacement = displacement.ShallowClone();
@@ -304,7 +304,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         // This hurts.
         args.Args = args.Args with { ShouldHide = true };
 
-        if (!_appearance.TryGetData<List<Enum>>(ent, VisualOrganKeys.HiddenLayers, out var hiddenLayers))
+        if (!_appearance.TryGetData<List<HumanoidVisualLayers>>(ent, VisualOrganKeys.HiddenLayers, out var hiddenLayers))
             hiddenLayers = new();
 
         foreach (var markings in ent.Comp.Markings.Values)
@@ -314,12 +314,9 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
                 if (!_marking.TryGetMarking(marking, out var proto))
                     continue;
 
-                if (proto.BodyPart != args.Args.Layer
-                    && !(ent.Comp.DependentHidingLayers.TryGetValue(args.Args.Layer, out var dependent)
-                        && dependent.Contains(proto.BodyPart)))
+                if (proto.BodyPart != args.Args.Layer)
                     continue;
 
-                var bodyEnt = args.Body.Owner;
                 var visible = args.Args.Visible;
                 if (visible)
                     hiddenLayers.Remove(proto.BodyPart);
@@ -327,6 +324,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
                     hiddenLayers.Add(proto.BodyPart);
             }
         }
+        _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, new HumanoidVisualLayersWrapper(hiddenLayers.ToArray()));
     }
 
 }

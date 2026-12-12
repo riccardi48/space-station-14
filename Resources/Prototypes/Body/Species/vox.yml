@@ -275,7 +275,7 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Tail
+    - Tail
 
 - type: entity
   parent: [ OrganBaseHead, OrganVoxExternal ]
@@ -283,12 +283,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.FacialHair
-    dependentHidingLayers:
-      enum.HumanoidVisualLayers.Snout:
-      - enum.HumanoidVisualLayers.SnoutCover
+    - Snout
+    - Hair
+    - FacialHair
     markingsDisplacement:
       Hair:
         sizeMaps:
