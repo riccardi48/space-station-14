@@ -16,6 +16,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+
     public override void Initialize()
     {
         base.Initialize();

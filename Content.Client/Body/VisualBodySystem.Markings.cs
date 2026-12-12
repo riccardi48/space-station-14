@@ -360,5 +360,4 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
                 SpriteSystem.LayerSetVisible(body, index, visible);
         }
     }
-
 }
