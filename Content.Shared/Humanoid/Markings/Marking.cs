@@ -23,7 +23,7 @@ public partial record struct Marking
     /// <summary>
     /// The colors taken on by the marking
     /// </summary>
-    public IReadOnlyList<Color> MarkingColors => _markingColors ?? [];
+    public IReadOnlyList<Color> MarkingColors => _markingColors;
 
     /// <summary>
     /// Whether the marking is forced regardless of points
@@ -55,12 +55,7 @@ public partial record struct Marking
 
     public override int GetHashCode()
     {
-        var hash = new HashCode();
-        hash.Add(MarkingId);
-        hash.Add(Forced);
-        foreach (var color in MarkingColors)
-            hash.Add(color);
-        return hash.ToHashCode();
+        return HashCode.Combine(MarkingId, MarkingColors, Forced);
     }
 
     public Marking WithColor(Color color) =>

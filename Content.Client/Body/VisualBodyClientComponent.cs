@@ -10,7 +10,7 @@ namespace Content.Client.Body;
 /// This is a client only data tracker.
 /// It should never be saved or added via YAML.
 /// </summary>
-[RegisterComponent, Serializable]
+[RegisterComponent]
 public sealed partial class VisualBodyClientComponent : Component
 {
     public NetEntity? Body = null;

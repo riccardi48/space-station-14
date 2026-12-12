@@ -1,6 +1,6 @@
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Serialization;
-using System.Linq;
+
 namespace Content.Shared.Humanoid
 {
     [Serializable, NetSerializable]
