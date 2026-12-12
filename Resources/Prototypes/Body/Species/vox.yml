@@ -229,6 +229,14 @@
         Slash: 5 # Reduce?
   - type: Wagging
 
+- type: displacementData
+  id: VoxHair
+  displacement:
+    sizeMaps:
+      32:
+        sprite: Mobs/Species/Vox/displacement.rsi
+        state: hair
+
 - type: entity
   parent: OrganBaseOrganic
   id: OrganVox
@@ -287,11 +295,7 @@
     - Hair
     - FacialHair
     markingsDisplacement:
-      Hair:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Vox/displacement.rsi
-            state: hair
+      Hair: VoxHair
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganVoxExternal ]

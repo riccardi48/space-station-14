@@ -32,7 +32,8 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStartup(Entity<VisualOrganComponent> ent, ref ComponentStartup args)
     {
-        _appearance.SetData(ent, VisualOrganKeys.Layer, ent.Comp.Layer);
+        if (ent.Comp.Layer is HumanoidVisualLayers layer)
+            _appearance.SetData(ent, VisualOrganKeys.Layer, layer);
         if (ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes))
             ent.Comp.Data.Color = ent.Comp.Profile.EyeColor;
         else
@@ -140,12 +141,12 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         Dirty(ent);
     }
 
-    protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement)
+    protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> displacement)
     {
         SetOrganMarkings(ent, markings, displacement, ent.Comp.HideableLayers);
     }
 
-    protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement, HashSet<HumanoidVisualLayers> hideability)
+    protected virtual void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> displacement, HashSet<HumanoidVisualLayers> hideability)
     {
         ent.Comp.Markings = markings;
         ent.Comp.MarkingsDisplacement = displacement.ShallowClone();

@@ -17,7 +17,7 @@ public sealed partial class VisualOrganComponent : Component
     /// The sprite layer on the entity that this contributes to
     /// </summary>
     [DataField(required: true)]
-    public HumanoidVisualLayers Layer;
+    public Enum Layer;
 
     /// <summary>
     /// The sprite data for the layer

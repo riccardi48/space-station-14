@@ -22,15 +22,14 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
         var change = false;
 
-        args.TryGetData<Dictionary<HumanoidVisualLayers, DisplacementData>>(VisualOrganKeys.MarkingsDisplacement, out var markingsDisplacement);
+        args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement);
+        displacement ??= new();
 
-        if (clientComp.MarkingsDisplacement != markingsDisplacement)
+        if (clientComp.MarkingsDisplacement.Count != displacement.Count
+            || clientComp.MarkingsDisplacement.Except(displacement).Any())
         {
             change = true;
-            if (markingsDisplacement != null)
-                clientComp.MarkingsDisplacement = markingsDisplacement;
-            else
-                clientComp.MarkingsDisplacement = new();
+            clientComp.MarkingsDisplacement = new(displacement);
         }
 
         args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
@@ -106,7 +105,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         List<Marking> markings,
         List<Marking> censorMarkings,
         HashSet<HumanoidVisualLayers> hiddenLayers,
-        Dictionary<HumanoidVisualLayers, DisplacementData> markingsDisplacement)
+        Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> markingsDisplacement)
     {
         var sublayers = hiddenLayers
                 .OfType<HumanoidVisualLayers>()
@@ -128,9 +127,10 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
                 continue;
 
             markingsDisplacement.TryGetValue(proto.BodyPart, out var displacement);
+            ProtoMan.TryIndex(displacement, out var displacementDataPrototype);
 
             // Add the marking's layers to the target's sprite
-            ApplyMarkingLayers(target, organIndex, marking, proto, displacement);
+            ApplyMarkingLayers(target, organIndex, marking, proto, displacementDataPrototype?.Displacement);
             applied.Add(marking);
 
             UpdateMarkingLayerVisibility(proto, target, !hiddenLayers.Contains(proto.BodyPart));

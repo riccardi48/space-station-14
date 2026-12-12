@@ -20,5 +20,5 @@ public sealed partial class VisualBodyClientComponent : Component
     public List<HumanoidVisualLayers> HiddenLayers = new();
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
     public DisplacementData? Displacement = null;
-    public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
+    public Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> MarkingsDisplacement = new();
 }

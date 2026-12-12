@@ -37,7 +37,7 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// Only applies to markings which support displacement data.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public Dictionary<HumanoidVisualLayers, DisplacementData> MarkingsDisplacement = new();
+    public Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> MarkingsDisplacement = new();
 }
 
 /// <summary>

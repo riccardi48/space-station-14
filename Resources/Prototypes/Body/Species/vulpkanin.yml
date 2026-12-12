@@ -204,6 +204,14 @@
       sprite: Effects/creampie.rsi
       state: creampie_vulpkanin
 
+- type: displacementData
+  id: VulpkaninHair
+  displacement:
+    sizeMaps:
+      32:
+        sprite: Mobs/Species/Vulpkanin/displacement.rsi
+        state: hair
+
 - type: entity
   parent: OrganBaseOrganic
   id: OrganVulpkanin
@@ -260,11 +268,7 @@
     - Hair
     - FacialHair
     markingsDisplacement:
-      Hair:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Vulpkanin/displacement.rsi
-            state: hair
+      Hair: VulpkaninHair
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganVulpkaninExternal ]

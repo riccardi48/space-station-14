@@ -41,7 +41,10 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
 
         var layerIndex = baseIndex;
 
-        foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(ent.Comp.Layer))
+        if (ent.Comp.Layer is not HumanoidVisualLayers layer)
+            return true;
+
+        foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(layer))
         {
             if (SpriteSystem.LayerMapTryGet((ent.Owner, sprite), subLayer, out var index, false))
             {
@@ -74,8 +77,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
         }
 
         args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
-        if (layer is HumanoidVisualLayers
-            && clientComp.Layer != layer)
+        if (clientComp.Layer != layer)
         {
             change = true;
             clientComp.Layer = layer;
