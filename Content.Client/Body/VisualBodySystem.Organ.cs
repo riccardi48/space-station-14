@@ -29,9 +29,6 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
     /// <returns> false if sprite comp not present or <see cref="VisualOrganComponent.Layer"> is not a <see cref="HumanoidVisualLayers">. </returns>
     private bool TryInitLayers(Entity<VisualOrganComponent> ent)
     {
-        if (ent.Comp.Layer is not HumanoidVisualLayers layer)
-            return false;
-
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return false;
 
@@ -44,7 +41,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
 
         var layerIndex = baseIndex;
 
-        foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(layer))
+        foreach (var subLayer in HumanoidVisualLayersExtension.Sublayers(ent.Comp.Layer))
         {
             if (SpriteSystem.LayerMapTryGet((ent.Owner, sprite), subLayer, out var index, false))
             {
@@ -76,7 +73,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
             clientComp.Displacement = displacementProto?.Displacement;
         }
 
-        args.TryGetData<Enum>(VisualOrganKeys.Layer, out var layer);
+        args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
         if (layer is HumanoidVisualLayers
             && clientComp.Layer != layer)
         {

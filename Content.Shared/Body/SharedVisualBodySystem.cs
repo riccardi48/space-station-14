@@ -47,7 +47,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStartup(Entity<VisualOrganMarkingsComponent> ent, ref ComponentStartup args)
     {
-        _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings);
+        _appearance.SetData(ent, VisualOrganKeys.Markings, ent.Comp.Markings.Values.SelectMany(list => list).ToList());
         if (ent.Comp.MarkingsDisplacement != null)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, ent.Comp.MarkingsDisplacement);
         else
@@ -150,7 +150,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         ent.Comp.Markings = markings;
         ent.Comp.MarkingsDisplacement = displacement.ShallowClone();
         ent.Comp.HideableLayers = hideability;
-        _appearance.SetData(ent, VisualOrganKeys.Markings, markings);
+        _appearance.SetData(ent, VisualOrganKeys.Markings, markings.Values.SelectMany(list => list).ToList());
         if (displacement != null)
             _appearance.SetData(ent, VisualOrganKeys.MarkingsDisplacement, displacement);
         else

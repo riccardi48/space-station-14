@@ -33,9 +33,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
                 clientComp.MarkingsDisplacement = new();
         }
 
-        args.TryGetData<Enum>(VisualOrganKeys.Layer, out var layer);
-        if (layer is HumanoidVisualLayers
-            && clientComp.Layer != layer)
+        args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
+        if (clientComp.Layer != layer)
         {
             change = true;
             clientComp.Layer = layer;
@@ -48,7 +47,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             clientComp.Body = body;
         }
 
-        args.TryGetData<Dictionary<HumanoidVisualLayers, List<Marking>>>(VisualOrganKeys.Markings, out var markings);
+        args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings);
         if (clientComp.Markings != markings)
         {
             change = true;
@@ -104,7 +103,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     private void ApplyMarkings(Entity<SpriteComponent?> target,
         Dictionary<EntityUid, List<Marking>> appliedMarkingsByTarget,
         Enum layer,
-        Dictionary<HumanoidVisualLayers, List<Marking>> markings,
+        List<Marking> markings,
         List<Marking> censorMarkings,
         HashSet<HumanoidVisualLayers> hiddenLayers,
         Dictionary<HumanoidVisualLayers, DisplacementData> markingsDisplacement)
@@ -140,14 +139,11 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         appliedMarkingsByTarget[target.Owner] = applied;
     }
 
-    private IEnumerable<Marking> AllMarkings(Dictionary<HumanoidVisualLayers, List<Marking>> markingsByLayer, List<Marking> censorMarkings)
+    private IEnumerable<Marking> AllMarkings(List<Marking> markings, List<Marking> censorMarkings)
     {
-        foreach (var markings in markingsByLayer.Values)
+        foreach (var marking in markings)
         {
-            foreach (var marking in markings)
-            {
-                yield return marking;
-            }
+            yield return marking;
         }
 
         var censorNudity = _cfg.GetCVar(CCVars.AccessibilityClientCensorNudity) || _cfg.GetCVar(CCVars.AccessibilityServerCensorNudity);
