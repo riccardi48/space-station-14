@@ -65,13 +65,13 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             clientComp.CensorMarkings = new List<Marking>(censorMarkings);
         }
 
-        if (!args.TryGetData<List<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden))
-            hidden = new List<HumanoidVisualLayers>();
+        if (!args.TryGetData<HashSet<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden))
+            hidden = new();
 
-        if (!clientComp.HiddenLayers.SequenceEqual(hidden))
+        if (!clientComp.HiddenLayers.SetEquals(hidden))
         {
             change = true;
-            clientComp.HiddenLayers = new List<HumanoidVisualLayers>(hidden);
+            clientComp.HiddenLayers = new HashSet<HumanoidVisualLayers>(hidden);
         }
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
@@ -89,7 +89,7 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         if (bodyEnt != null)
         {
             RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
-            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, clientComp.Layer, clientComp.Markings, clientComp.CensorMarkings, clientComp.HiddenLayers.ToHashSet(), clientComp.MarkingsDisplacement);
+            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, clientComp.Layer, clientComp.Markings, clientComp.CensorMarkings, clientComp.HiddenLayers, clientComp.MarkingsDisplacement);
         }
     }
 

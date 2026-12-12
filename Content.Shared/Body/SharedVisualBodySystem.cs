@@ -305,7 +305,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         // This hurts.
         args.Args = args.Args with { ShouldHide = true };
 
-        if (!_appearance.TryGetData<List<HumanoidVisualLayers>>(ent, VisualOrganKeys.HiddenLayers, out var hiddenLayers))
+        if (!_appearance.TryGetData<HashSet<HumanoidVisualLayers>>(ent, VisualOrganKeys.HiddenLayers, out var hiddenLayers))
             hiddenLayers = new();
 
         foreach (var markings in ent.Comp.Markings.Values)
@@ -325,7 +325,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
                     hiddenLayers.Add(proto.BodyPart);
             }
         }
-        _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, hiddenLayers);
+        _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, new HashSet<HumanoidVisualLayers>(hiddenLayers));
     }
 
 }

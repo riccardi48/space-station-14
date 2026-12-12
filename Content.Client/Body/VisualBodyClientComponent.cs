@@ -2,6 +2,7 @@ using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Client.Body;
 
@@ -9,7 +10,7 @@ namespace Content.Client.Body;
 /// This is a client only data tracker.
 /// It should never be saved or added via YAML.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, Serializable]
 public sealed partial class VisualBodyClientComponent : Component
 {
     public NetEntity? Body = null;
@@ -18,7 +19,7 @@ public sealed partial class VisualBodyClientComponent : Component
     public Color? Color = null;
     public List<Marking> Markings = new();
     public List<Marking> CensorMarkings = new();
-    public List<HumanoidVisualLayers> HiddenLayers = new();
+    public HashSet<HumanoidVisualLayers> HiddenLayers = new();
     public Dictionary<EntityUid, List<Marking>> AppliedMarkingsByTarget = new();
     public DisplacementData? Displacement = null;
     public Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> MarkingsDisplacement = new();
