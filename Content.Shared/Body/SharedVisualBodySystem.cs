@@ -269,10 +269,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
-        if (Comp<OrganComponent>(ent).Body is { } body)
-            _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(body));
-        else
-            _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
+        _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
     }
 
     [SubscribeLocalEvent]
@@ -284,10 +281,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     [SubscribeLocalEvent]
     protected virtual void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
-        if (Comp<OrganComponent>(ent).Body is { } body)
-            _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(body));
-        else
-            _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
+        _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(args.Target));
     }
 
     [SubscribeLocalEvent]
@@ -327,7 +321,6 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         }
         _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, new HashSet<HumanoidVisualLayers>(hiddenLayers));
     }
-
 }
 
 /// <summary>

@@ -88,7 +88,7 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
 
         var bodyEnt = GetEntity(clientComp.Body);
 
-        if (bodyEnt != null)
+        if (bodyEnt != null && bodyEnt != EntityUid.Invalid)
         {
             ApplyVisual(bodyEnt.Value, clientComp.Layer, clientComp.Sprite, clientComp.Displacement);
         }
