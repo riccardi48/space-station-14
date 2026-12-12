@@ -25,42 +25,31 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         if (!args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement))
             displacement = new();
 
-        clientComp.MarkingsDisplacement = new(displacement);
-
-        args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
-        clientComp.Layer = layer;
-
+        args.TryGetData<HumanoidVisualLayers?>(VisualOrganKeys.Layer, out var layer);
         args.TryGetData<NetEntity?>(VisualOrganKeys.Body, out var body);
-        clientComp.Body = body;
 
         if (!args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings))
             markings = new List<Marking>();
 
-        clientComp.Markings = new List<Marking>(markings);
-
         if (!args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings))
             censorMarkings = new List<Marking>();
 
-        clientComp.CensorMarkings = new List<Marking>(censorMarkings);
-
         if (!args.TryGetData<HashSet<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden))
             hidden = new();
-
-        clientComp.HiddenLayers = new HashSet<HumanoidVisualLayers>(hidden);
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
 
-        if (clientComp.Layer == null)
+        if (layer == null)
             return;
 
-        var bodyEnt = GetEntity(clientComp.Body);
+        var bodyEnt = GetEntity(body);
 
         if (bodyEnt != null && bodyEnt != EntityUid.Invalid)
         {
             RemoveMarkings(uid, bodyEnt.Value, clientComp.AppliedMarkingsByTarget);
-            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, clientComp.Layer, clientComp.Markings, clientComp.CensorMarkings, clientComp.HiddenLayers, clientComp.MarkingsDisplacement);
+            ApplyMarkings(bodyEnt.Value, clientComp.AppliedMarkingsByTarget, layer, markings, censorMarkings, hidden, displacement);
         }
     }
 

@@ -61,36 +61,26 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
     // no Entity<T> for you I guess
     protected override void OnAppearanceChange(EntityUid uid, VisualOrganComponent visuals, ref AppearanceChangeEvent args)
     {
-        var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
         args.TryGetData<string>(VisualOrganKeys.Displacement, out var displacement);
-
+        args.TryGetData<HumanoidVisualLayers?>(VisualOrganKeys.Layer, out var layer);
         DisplacementDataPrototype? displacementProto = null;
         if (displacement != null)
             ProtoMan.Resolve(displacement, out displacementProto);
 
-        clientComp.Displacement = displacementProto?.Displacement;
-
-        args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
-        clientComp.Layer = layer;
-
         args.TryGetData<NetEntity?>(VisualOrganKeys.Body, out var body);
-        clientComp.Body = body;
-
         args.TryGetData<PrototypeLayerData>(VisualOrganKeys.Sprite, out var sprite);
-        clientComp.Sprite = sprite;
-
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
 
-        if (clientComp.Layer == null || clientComp.Sprite == null)
+        if (layer == null || sprite == null)
             return;
 
-        var bodyEnt = GetEntity(clientComp.Body);
+        var bodyEnt = GetEntity(body);
 
         if (bodyEnt != null && bodyEnt != EntityUid.Invalid)
         {
-            ApplyVisual(bodyEnt.Value, clientComp.Layer, clientComp.Sprite, clientComp.Displacement);
+            ApplyVisual(bodyEnt.Value, layer, sprite, displacementProto?.Displacement);
         }
     }
 
