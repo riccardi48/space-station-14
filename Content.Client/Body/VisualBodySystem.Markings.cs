@@ -21,67 +21,38 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
     protected override void OnAppearanceChange(EntityUid uid, VisualOrganMarkingsComponent visuals, ref AppearanceChangeEvent args)
     {
         var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
-        var change = false;
 
         if (!args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement))
             displacement = new();
 
-        if (clientComp.MarkingsDisplacement.Count != displacement.Count
-            || clientComp.MarkingsDisplacement.Except(displacement).Any())
-        {
-            change = true;
-            clientComp.MarkingsDisplacement = new(displacement);
-        }
+        clientComp.MarkingsDisplacement = new(displacement);
 
         args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
-        if (clientComp.Layer != layer)
-        {
-            change = true;
-            clientComp.Layer = layer;
-        }
+        clientComp.Layer = layer;
 
         args.TryGetData<NetEntity?>(VisualOrganKeys.Body, out var body);
-        if (clientComp.Body != body)
-        {
-            change = true;
-            clientComp.Body = body;
-        }
+        clientComp.Body = body;
 
         if (!args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings))
             markings = new List<Marking>();
 
-        if (!clientComp.Markings.SequenceEqual(markings))
-        {
-            change = true;
-            clientComp.Markings = new List<Marking>(markings);
-        }
+        clientComp.Markings = new List<Marking>(markings);
 
         if (!args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings))
             censorMarkings = new List<Marking>();
 
-        if (!clientComp.CensorMarkings.SequenceEqual(censorMarkings))
-        {
-            change = true;
-            clientComp.CensorMarkings = new List<Marking>(censorMarkings);
-        }
+        clientComp.CensorMarkings = new List<Marking>(censorMarkings);
 
         if (!args.TryGetData<HashSet<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden))
             hidden = new();
 
-        if (!clientComp.HiddenLayers.SetEquals(hidden))
-        {
-            change = true;
-            clientComp.HiddenLayers = new HashSet<HumanoidVisualLayers>(hidden);
-        }
+        clientComp.HiddenLayers = new HashSet<HumanoidVisualLayers>(hidden);
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
-        {
-            change = true;
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
-        }
 
-        if (!change || clientComp.Layer == null)
+        if (clientComp.Layer == null)
             return;
 
         var bodyEnt = GetEntity(clientComp.Body);

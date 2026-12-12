@@ -267,33 +267,33 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
+    protected virtual void OnOrganGotInserted(Entity<VisualOrganComponent> ent, ref OrganGotInsertedEvent args)
     {
         if (Comp<OrganComponent>(ent).Body is { } body)
             _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(body));
         else
-            _appearance.RemoveData(ent, VisualOrganKeys.Body);
+            _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
     }
 
     [SubscribeLocalEvent]
     protected virtual void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
-        _appearance.RemoveData(ent, VisualOrganKeys.Body);
+        _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
     }
 
     [SubscribeLocalEvent]
-    private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
+    protected virtual void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
         if (Comp<OrganComponent>(ent).Body is { } body)
             _appearance.SetData(ent, VisualOrganKeys.Body, GetNetEntity(body));
         else
-            _appearance.RemoveData(ent, VisualOrganKeys.Body);
+            _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
     }
 
     [SubscribeLocalEvent]
     protected virtual void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
-        _appearance.RemoveData(ent, VisualOrganKeys.Body);
+        _appearance.SetData(ent, VisualOrganKeys.Body, NetEntity.Invalid);
     }
 
     [SubscribeLocalEvent]

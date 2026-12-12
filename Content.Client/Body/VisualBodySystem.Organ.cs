@@ -62,49 +62,28 @@ public sealed partial class VisualOrganVisualizer : VisualizerSystem<VisualOrgan
     protected override void OnAppearanceChange(EntityUid uid, VisualOrganComponent visuals, ref AppearanceChangeEvent args)
     {
         var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
-        var change = false;
-
         args.TryGetData<string>(VisualOrganKeys.Displacement, out var displacement);
 
         DisplacementDataPrototype? displacementProto = null;
         if (displacement != null)
             ProtoMan.Resolve(displacement, out displacementProto);
 
-        if (clientComp.Displacement != displacementProto?.Displacement)
-        {
-            change = true;
-            clientComp.Displacement = displacementProto?.Displacement;
-        }
+        clientComp.Displacement = displacementProto?.Displacement;
 
         args.TryGetData<HumanoidVisualLayers>(VisualOrganKeys.Layer, out var layer);
-        if (clientComp.Layer != layer)
-        {
-            change = true;
-            clientComp.Layer = layer;
-        }
+        clientComp.Layer = layer;
 
         args.TryGetData<NetEntity?>(VisualOrganKeys.Body, out var body);
-        if (clientComp.Body != body)
-        {
-            change = true;
-            clientComp.Body = body;
-        }
+        clientComp.Body = body;
 
         args.TryGetData<PrototypeLayerData>(VisualOrganKeys.Sprite, out var sprite);
-        if (clientComp.Sprite != sprite)
-        {
-            change = true;
-            clientComp.Sprite = sprite;
-        }
+        clientComp.Sprite = sprite;
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
         if (forceUpdate)
-        {
-            change = true;
             AppearanceSystem.SetData(uid, VisualOrganKeys.ForceUpdate, false);
-        }
 
-        if (!change || clientComp.Layer == null || clientComp.Sprite == null)
+        if (clientComp.Layer == null || clientComp.Sprite == null)
             return;
 
         var bodyEnt = GetEntity(clientComp.Body);
