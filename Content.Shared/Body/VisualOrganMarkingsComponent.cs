@@ -23,20 +23,20 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     /// <summary>
     /// The list of markings this organ is currently providing to the entity
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Dictionary<HumanoidVisualLayers, List<Marking>> Markings = new();
 
     /// <summary>
     /// Layers that are eligible for hiding based on e.g. clothing
     /// </summary>
-    [DataField, AlwaysPushInheritance]
+    [DataField, AutoNetworkedField, AlwaysPushInheritance]
     public HashSet<HumanoidVisualLayers> HideableLayers = new();
 
     /// <summary>
     /// Optional displacement data for this organ to apply to markings.
     /// Only applies to markings which support displacement data.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>> MarkingsDisplacement = new();
 }
 
