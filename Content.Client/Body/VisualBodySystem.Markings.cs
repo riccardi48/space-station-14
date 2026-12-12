@@ -8,6 +8,7 @@ using Robust.Client.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Utility;
 using System.Linq;
+using Robust.Shared.Prototypes;
 namespace Content.Client.Body;
 
 public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<VisualOrganMarkingsComponent>
@@ -22,8 +23,8 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
         var clientComp = EnsureComp<VisualBodyClientComponent>(uid);
         var change = false;
 
-        args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement);
-        displacement ??= new();
+        if (!args.TryGetData<Dictionary<HumanoidVisualLayers, ProtoId<DisplacementDataPrototype>>>(VisualOrganKeys.MarkingsDisplacement, out var displacement))
+            displacement = new();
 
         if (clientComp.MarkingsDisplacement.Count != displacement.Count
             || clientComp.MarkingsDisplacement.Except(displacement).Any())
@@ -46,33 +47,31 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             clientComp.Body = body;
         }
 
-        args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings);
-        if (clientComp.Markings != markings)
+        if (!args.TryGetData<List<Marking>>(VisualOrganKeys.Markings, out var markings))
+            markings = new List<Marking>();
+
+        if (!clientComp.Markings.SequenceEqual(markings))
         {
             change = true;
-            if (markings != null)
-                clientComp.Markings = markings;
-            else
-                clientComp.Markings = new();
+            clientComp.Markings = new List<Marking>(markings);
         }
 
-        args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings);
-        if (clientComp.CensorMarkings != censorMarkings)
+        if (!args.TryGetData<List<Marking>>(VisualOrganKeys.CensorMarkings, out var censorMarkings))
+            censorMarkings = new List<Marking>();
+
+        if (!clientComp.CensorMarkings.SequenceEqual(censorMarkings))
         {
             change = true;
-            if (censorMarkings != null)
-                clientComp.CensorMarkings = censorMarkings;
-            else
-                clientComp.CensorMarkings = new();
+            clientComp.CensorMarkings = new List<Marking>(censorMarkings);
         }
 
-        args.TryGetData<HumanoidVisualLayersWrapper>(VisualOrganKeys.HiddenLayers, out var hidden);
-        var layers = hidden?.Layers ?? Array.Empty<HumanoidVisualLayers>();
+        if (!args.TryGetData<List<HumanoidVisualLayers>>(VisualOrganKeys.HiddenLayers, out var hidden))
+            hidden = new List<HumanoidVisualLayers>();
 
-        if (!clientComp.HiddenLayers.SequenceEqual(layers))
+        if (!clientComp.HiddenLayers.SequenceEqual(hidden))
         {
             change = true;
-            clientComp.HiddenLayers = new List<HumanoidVisualLayers>(layers);
+            clientComp.HiddenLayers = new List<HumanoidVisualLayers>(hidden);
         }
 
         args.TryGetData<bool>(VisualOrganKeys.ForceUpdate, out var forceUpdate);
@@ -126,8 +125,9 @@ public sealed partial class VisualOrganMarkingsVisualizer : VisualizerSystem<Vis
             if (!SpriteSystem.LayerMapTryGet(target, proto.BodyPart, out var organIndex, true))
                 continue;
 
-            markingsDisplacement.TryGetValue(proto.BodyPart, out var displacement);
-            ProtoMan.TryIndex(displacement, out var displacementDataPrototype);
+            DisplacementDataPrototype? displacementDataPrototype = null;
+            if (markingsDisplacement.TryGetValue(proto.BodyPart, out var displacement))
+                ProtoMan.TryIndex(displacement, out displacementDataPrototype);
 
             // Add the marking's layers to the target's sprite
             ApplyMarkingLayers(target, organIndex, marking, proto, displacementDataPrototype?.Displacement);

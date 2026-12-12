@@ -325,7 +325,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
                     hiddenLayers.Add(proto.BodyPart);
             }
         }
-        _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, new HumanoidVisualLayersWrapper(hiddenLayers.ToArray()));
+        _appearance.SetData(ent, VisualOrganKeys.HiddenLayers, hiddenLayers);
     }
 
 }
