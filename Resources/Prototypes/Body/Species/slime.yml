@@ -13,16 +13,28 @@
       limit: 2
       required: false
     enum.HumanoidVisualLayers.LArm:
-      limit: 2
+      limit: 1
       required: false
     enum.HumanoidVisualLayers.RArm:
-      limit: 2
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.LHand:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.RHand:
+      limit: 1
       required: false
     enum.HumanoidVisualLayers.LLeg:
-      limit: 2
+      limit: 1
       required: false
     enum.HumanoidVisualLayers.RLeg:
-      limit: 2
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.LFoot:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.RFoot:
+      limit: 1
       required: false
   appearances:
     enum.HumanoidVisualLayers.Hair:

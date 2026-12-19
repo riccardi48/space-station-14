@@ -92,15 +92,6 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
         ["FootRight"] = "LegRight",
     };
 
-    /// <summary> Temporary mapping to mitigate simplification of body structure. </summary>
-    private static readonly Dictionary<HumanoidVisualLayers, HumanoidVisualLayers> LayerMap = new()
-    {
-        [HumanoidVisualLayers.LHand] = HumanoidVisualLayers.LArm,
-        [HumanoidVisualLayers.RHand] = HumanoidVisualLayers.RArm,
-        [HumanoidVisualLayers.LFoot] = HumanoidVisualLayers.LLeg,
-        [HumanoidVisualLayers.RFoot] = HumanoidVisualLayers.RLeg,
-    };
-
     /// <summary>
     /// Picks a random eye color.
     /// </summary>
@@ -207,12 +198,6 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
                 {
                     newMarkings = new();
                     validatedMarkings[newCategory] = newMarkings;
-                }
-
-                foreach (var (layer, markings) in oldMarkings)
-                {
-                    var targetLayer = LayerMap.GetValueOrDefault(layer, layer);
-                    newMarkings[targetLayer] = markings;
                 }
             }
 

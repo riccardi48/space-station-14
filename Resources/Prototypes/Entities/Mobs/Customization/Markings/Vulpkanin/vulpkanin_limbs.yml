@@ -1,7 +1,7 @@
 - type: marking
   parent: [ VulpBaseMarking ] # No clamping, you can have nail (claw?) polish or something
   id: VulpClawsHandLeft
-  bodyPart: LArm
+  bodyPart: LHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -10,7 +10,7 @@
 - type: marking
   parent: [ VulpBaseMarking ] # No clamping, you can have nail (claw?) polish or something
   id: VulpClawsHandRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -19,7 +19,7 @@
 - type: marking
   parent: [ VulpBaseMarking ] # No clamping, you can have nail (claw?) polish or something
   id: VulpClawsFootLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -28,7 +28,7 @@
 - type: marking
   parent: [ VulpBaseMarking ] # No clamping, you can have nail (claw?) polish or something
   id: VulpClawsFootRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -58,7 +58,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsCrestFootLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -67,7 +67,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsCrestHandLeft
-  bodyPart: LArm
+  bodyPart: LHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -96,7 +96,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsCrestFootRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -105,7 +105,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsCrestHandRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -136,7 +136,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsFadeFootLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -145,7 +145,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsFadeHandLeft
-  bodyPart: LArm
+  bodyPart: LHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -174,7 +174,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsFadeFootRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -183,7 +183,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsFadeHandRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -223,7 +223,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsSharpFootLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -232,7 +232,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsSharpHandLeft
-  bodyPart: LArm
+  bodyPart: LHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -270,7 +270,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsSharpFootRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi
@@ -279,7 +279,7 @@
 - type: marking
   parent: [ VulpBaseMarkingClamped ]
   id: VulpPointsSharpHandRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [ Vulpkanin ]
   sprites:
     - sprite: Mobs/Customization/Vulpkanin/body_markings.rsi

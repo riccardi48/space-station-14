@@ -105,7 +105,7 @@
 
 - type: marking
   id: GauzeLowerArmRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [Human, Reptilian, Arachnid]
   coloring:
     default:
@@ -131,7 +131,7 @@
 
 - type: marking
   id: GauzeLowerLegLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [Human, Arachnid]
   coloring:
     default:
@@ -170,7 +170,7 @@
 
 - type: marking
   id: GauzeLowerLegRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [Human, Arachnid]
   coloring:
     default:
@@ -183,7 +183,7 @@
 
 - type: marking
   id: GauzeBoxerWrapRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [Human, Reptilian, Arachnid]
   coloring:
     default:
@@ -196,7 +196,7 @@
 
 - type: marking
   id: GauzeBoxerWrapLeft
-  bodyPart: LArm
+  bodyPart: LHand
   groupWhitelist: [Human, Reptilian, Arachnid]
   coloring:
     default:
@@ -249,7 +249,7 @@
 
 - type: marking
   id: GauzeLizardFootRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [Reptilian]
   coloring:
     default:
@@ -262,7 +262,7 @@
 
 - type: marking
   id: GauzeLizardFootLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [Reptilian]
   coloring:
     default:
@@ -432,7 +432,7 @@
 
 - type: marking
   id: GauzeMothLowerLegRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [Moth]
   coloring:
     default:
@@ -445,7 +445,7 @@
 
 - type: marking
   id: GauzeMothLowerLegLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [Moth]
   coloring:
     default:
@@ -485,7 +485,7 @@
 
 - type: marking
   id: GauzeVulpBoxerwrapLeft
-  bodyPart: LArm
+  bodyPart: LHand
   groupWhitelist: [Vulpkanin]
   coloring:
     default:
@@ -498,7 +498,7 @@
 
 - type: marking
   id: GauzeVulpBoxerwrapRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [Vulpkanin]
   coloring:
     default:
@@ -550,7 +550,7 @@
 
 - type: marking
   id: GauzeVulpLowerArmRight
-  bodyPart: RArm
+  bodyPart: RHand
   groupWhitelist: [Vulpkanin]
   coloring:
     default:
@@ -563,7 +563,7 @@
 
 - type: marking
   id: GauzeVulpLowerLegLeft
-  bodyPart: LLeg
+  bodyPart: LFoot
   groupWhitelist: [Vulpkanin]
   coloring:
     default:
@@ -576,7 +576,7 @@
 
 - type: marking
   id: GauzeVulpLowerLegRight
-  bodyPart: RLeg
+  bodyPart: RFoot
   groupWhitelist: [Vulpkanin]
   coloring:
     default:
