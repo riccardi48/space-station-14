@@ -267,6 +267,11 @@
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: dwarfism
+      LHand:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Human/displacement.rsi
+            state: dwarfism
 
 - type: entity
   parent: [ OrganHumanArmRight, OrganDwarfAppearance ]
@@ -279,7 +284,11 @@
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: dwarfism
-
+      RHand:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Human/displacement.rsi
+            state: dwarfism
 
 - type: entity
   parent: [ OrganHumanLegLeft, OrganDwarfAppearance ]
@@ -292,6 +301,11 @@
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: dwarfism
+      LFoot:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Human/displacement.rsi
+            state: dwarfism
 
 - type: entity
   parent: [ OrganHumanLegRight, OrganDwarfAppearance ]
@@ -300,6 +314,11 @@
   - type: VisualOrganMarkings
     markingsDisplacement:
       RLeg:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Human/displacement.rsi
+            state: dwarfism
+      RFoot:
         sizeMaps:
           32:
             sprite: Mobs/Species/Human/displacement.rsi
