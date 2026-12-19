@@ -199,6 +199,10 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
                     newMarkings = new();
                     validatedMarkings[newCategory] = newMarkings;
                 }
+                foreach (var (layer, markings) in oldMarkings)
+                {
+                    newMarkings[layer] = markings;
+                }
             }
 
             foreach (var organ in new List<ProtoId<OrganCategoryPrototype>>(validatedMarkings.Keys))
