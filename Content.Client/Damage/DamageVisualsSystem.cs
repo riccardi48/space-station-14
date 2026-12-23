@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Linq;
 using Content.Client.DisplacementMap;
 using Content.Shared.Damage;
@@ -138,7 +139,7 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
     private void InitializeVisualizer(EntityUid entity, DamageVisualsComponent damageVisComp)
     {
         if (!TryComp(entity, out SpriteComponent? spriteComponent)
-            || !TryComp<InjurableComponent>(entity, out var injurableComponent)
+            || !TryComp<DamageableComponent>(entity, out var damageableComponent)
             || !HasComp<AppearanceComponent>(entity))
             return;
 
@@ -152,72 +153,41 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
             return;
         }
 
-        // If the damage container on our entity's DamageableComponent
-        // is not null, we can try to check through its groups.
-        if (injurableComponent.DamageContainer != null
-            && ProtoMan.Resolve<DamageContainerPrototype>(injurableComponent.DamageContainer, out var damageContainer))
+        // Are we using damage overlay sprites by group?
+        // Check if the container matches the supported groups,
+        // and start caching the last threshold.
+        if (damageVisComp.DamageOverlayGroups != null)
         {
-            // Are we using damage overlay sprites by group?
-            // Check if the container matches the supported groups,
-            // and start caching the last threshold.
-            if (damageVisComp.DamageOverlayGroups != null)
+            foreach (var damageType in damageVisComp.DamageOverlayGroups.Keys)
             {
-                foreach (var damageType in damageVisComp.DamageOverlayGroups.Keys)
+                foreach (var type in ProtoMan.Index(damageType)?.DamageTypes ?? [])
                 {
-                    if (!damageContainer.SupportedGroups.Contains(damageType))
+                    if (_damageable.CanBeDamagedBy((entity, damageableComponent), type))
                     {
                         Log.Error($"Damage key {damageType} was invalid for entity {entity}.");
                         damageVisComp.Valid = false;
                         return;
                     }
-
-                    damageVisComp.LastThresholdPerGroup.Add(damageType, FixedPoint2.Zero);
-                }
-            }
-            // Are we tracking a single damage group without overlay instead?
-            // See if that group is in our entity's damage container.
-            else if (!damageVisComp.Overlay && damageVisComp.DamageGroup != null)
-            {
-                if (!damageContainer.SupportedGroups.Contains(damageVisComp.DamageGroup.Value))
-                {
-                    Log.Error($"Damage keys were invalid for entity {entity}.");
-                    damageVisComp.Valid = false;
-                    return;
                 }
 
-                damageVisComp.LastThresholdPerGroup.Add(damageVisComp.DamageGroup, FixedPoint2.Zero);
+                damageVisComp.LastThresholdPerGroup.Add(damageType, FixedPoint2.Zero);
             }
         }
-        // Ditto above, but instead we go through every group.
-        else // oh boy! time to enumerate through every single group!
+        // Are we tracking a single damage group without overlay instead?
+        // See if that group is in our entity's damage container.
+        else if (!damageVisComp.Overlay && damageVisComp.DamageGroup != null)
         {
-            var damagePrototypeIdList = ProtoMan.EnumeratePrototypes<DamageGroupPrototype>()
-                .Select((p, _) => p.ID)
-                .ToList();
-            if (damageVisComp.DamageOverlayGroups != null)
+            foreach (var type in ProtoMan.Index(damageVisComp.DamageGroup)?.DamageTypes ?? [])
             {
-                foreach (var damageType in damageVisComp.DamageOverlayGroups.Keys)
+                if (_damageable.CanBeDamagedBy((entity, damageableComponent), type))
                 {
-                    if (!damagePrototypeIdList.Contains(damageType))
-                    {
-                        Log.Error($"Damage keys were invalid for entity {entity}.");
-                        damageVisComp.Valid = false;
-                        return;
-                    }
-                    damageVisComp.LastThresholdPerGroup.Add(damageType, FixedPoint2.Zero);
-                }
-            }
-            else if (damageVisComp.DamageGroup != null)
-            {
-                if (!damagePrototypeIdList.Contains(damageVisComp.DamageGroup))
-                {
-                    Log.Error($"Damage keys were invalid for entity {entity}.");
+                    Log.Error($"Damage key {damageVisComp.DamageGroup} was invalid for entity {entity}.");
                     damageVisComp.Valid = false;
                     return;
                 }
-
-                damageVisComp.LastThresholdPerGroup.Add(damageVisComp.DamageGroup, FixedPoint2.Zero);
             }
+
+            damageVisComp.LastThresholdPerGroup.Add(damageVisComp.DamageGroup, FixedPoint2.Zero);
         }
 
         // If we're targeting any layers, and the amount of
