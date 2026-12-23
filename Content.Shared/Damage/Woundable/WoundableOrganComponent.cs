@@ -1,4 +1,3 @@
-using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
@@ -45,6 +44,7 @@ public sealed partial class ExternalWoundableOrganComponent : Component
 /// Raised on a woundable when its wound damage changes
 /// </summary>
 [ByRefEvent]
+// For visuals, should be changed
 public readonly record struct WoundableOrganDamageChanged;
 
 /// <summary>

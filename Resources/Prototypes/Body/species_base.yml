@@ -10,7 +10,7 @@
   parent:
   - BaseMob
   - MobCombat
-  - MobDamageable
+  - MobWoundable
   - MobPolymorphable
   - StripableInventoryBase
   - BaseSpeciesAppearance

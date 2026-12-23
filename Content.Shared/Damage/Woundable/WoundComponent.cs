@@ -61,6 +61,7 @@ public sealed partial class AnalyzableWoundComponent : Component
     public SortedDictionary<FixedPoint2, LocId> Descriptions;
 }
 
+/*
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(WoundableOrganSystem))]
 public sealed partial class PainfulWoundComponent : Component
@@ -80,6 +81,7 @@ public sealed partial class PainfulWoundComponent : Component
     [DataField]
     public double FreshPainDecreasePerSecond = 0.05d;
 }
+*/
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(WoundableOrganSystem))]
@@ -91,13 +93,16 @@ public sealed partial class HealableWoundComponent : Component
     [DataField, AutoNetworkedField]
     public bool CanHeal = true;
 
+    /*
     /// <summary>
     /// Wound must be tended before they can passively regenerate if it has this much damage
     /// </summary>
     [DataField(required: true)]
     public FixedPoint2 RequiresTendingAbove;
+    */
 }
 
+/*
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(WoundableOrganSystem))]
 public sealed partial class TendableWoundComponent : Component
@@ -119,6 +124,7 @@ public sealed partial class ClampableWoundComponent : Component
     [DataField, AutoNetworkedField]
     public bool Clamped;
 }
+
 
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(WoundableOrganSystem))]
@@ -148,6 +154,7 @@ public sealed partial class BleedingWoundComponent : Component
     [DataField(required: true)]
     public FixedPoint2 RequiresTendingAbove;
 }
+*/
 
 /// <summary>
 /// Raised on an entity to determine which of its wounds can take on the given damage
@@ -164,30 +171,30 @@ public record struct HealWoundsEvent(DamageSpecifier Damage, bool Passive);
 /// <summary>
 /// Raised on an entity to get the sum total of pain
 /// </summary>
-[ByRefEvent]
-public record struct GetPainEvent(FixedPoint2 Pain);
+//[ByRefEvent]
+//public record struct GetPainEvent(FixedPoint2 Pain);
 
 /// <summary>
 /// Raised on an entity to get the amount it should bleed
 /// </summary>
-[ByRefEvent]
-public record struct GetBleedLevelEvent(float BleedLevel);
+//[ByRefEvent]
+//public record struct GetBleedLevelEvent(float BleedLevel);
 
 /// <summary>
 /// Raised on an entity to modify the bleed level before committing to bleeding
 /// </summary>
-[ByRefEvent]
-public record struct ModifyBleedLevelEvent(float BleedLevel);
+//[ByRefEvent]
+//public record struct ModifyBleedLevelEvent(float BleedLevel);
 
 /// <summary>
 /// Raised on an entity's wounds to clamp them with the given probability
 /// </summary>
-[ByRefEvent]
-public record struct ClampWoundsEvent(float Probability);
+//[ByRefEvent]
+//public record struct ClampWoundsEvent(float Probability);
 
 /// <summary>
 /// Raised on an entity's wounds to clamp them with the given probability
 /// </summary>
-[ByRefEvent]
-public record struct GetBrainDamageEvent(FixedPoint2 BrainDamage);
+//[ByRefEvent]
+//public record struct GetBrainDamageEvent(FixedPoint2 BrainDamage);
 

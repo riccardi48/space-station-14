@@ -2,13 +2,11 @@ using System.Linq;
 using Content.Shared.Body;
 using Content.Shared.Damage.Components;
 using Content.Shared.FixedPoint;
-using Content.Shared.Random.Helpers;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -32,7 +30,6 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
 
         SubscribeLocalEvent<WoundableOrganComponent, AfterAutoHandleStateEvent>(OnAfterAutoHandleState);
         SubscribeLocalEvent<WoundableOrganComponent, RefreshWoundsEvent>(OnWoundableRefreshWounds);
-        SubscribeLocalEvent<WoundableOrganComponent, DamageDealtEvent>(OnDamageDealt);
         SubscribeLocalEvent<WoundableOrganComponent, BodyRelayedEvent<WoundGetDamageEvent>>(OnGetWoundDamages);
 
         SubscribeLocalEvent<WoundComponent, StatusEffectRelayedEvent<WoundGetDamageEvent>>(OnWoundGetDamage);
@@ -40,10 +37,35 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
         SubscribeLocalEvent<WoundComponent, RefreshWoundsEvent>(OnWoundRefreshWounds);
         SubscribeLocalEvent<WoundComponent, StatusEffectRemovedEvent>(OnWoundRemoved);
 
-        SubscribeLocalEvent<PainfulWoundComponent, StatusEffectRelayedEvent<GetPainEvent>>(OnGetPain);
+        //SubscribeLocalEvent<PainfulWoundComponent, StatusEffectRelayedEvent<GetPainEvent>>(OnGetPain);
         SubscribeLocalEvent<HealableWoundComponent, StatusEffectRelayedEvent<HealWoundsEvent>>(OnHealHealableWounds);
-        SubscribeLocalEvent<BleedingWoundComponent, StatusEffectRelayedEvent<GetBleedLevelEvent>>(OnGetBleedLevel);
-        SubscribeLocalEvent<ClampableWoundComponent, StatusEffectRelayedEvent<ClampWoundsEvent>>(OnClampWounds);
+        //SubscribeLocalEvent<BleedingWoundComponent, StatusEffectRelayedEvent<GetBleedLevelEvent>>(OnGetBleedLevel);
+        //SubscribeLocalEvent<ClampableWoundComponent, StatusEffectRelayedEvent<ClampWoundsEvent>>(OnClampWounds);
+    }
+
+    protected override void OnDamageDealt(Entity<WoundableOrganComponent> ent, ref DamageDealtEvent args)
+    {
+        foreach (var (type, damage) in args.Damage.DamageDict)
+        {
+            if (damage <= FixedPoint2.Zero)
+                continue;
+
+            var incoming = new DamageSpecifier() { DamageDict = new() { { type, damage } } };
+
+            var evt = new GetWoundsWithSpaceEvent(new(), incoming);
+            RaiseLocalEvent(ent, ref evt);
+
+            if (evt.Wounds.Count > 0)
+            {
+                AddWoundDamage(evt.Wounds[0], incoming);
+                continue;
+            }
+
+            if (DecideOnWoundType(ent, incoming) is not { } woundToSpawn)
+                continue;
+
+            TryWound(ent, woundToSpawn, damage: new(incoming), refresh: false);
+        }
     }
 
     private void OnGetWoundDamages(Entity<WoundableOrganComponent> ent, ref BodyRelayedEvent<WoundGetDamageEvent> args)
@@ -55,7 +77,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
         ent.Comp.TendedDamage = evt.Tended!;
         Dirty(ent);
 
-        var notif = new WoundableDamageChanged();
+        var notif = new WoundableOrganDamageChanged();
         RaiseLocalEvent(ent, ref notif);
 
         foreach (var entry in evt.Accumulator.DamageDict)
@@ -64,6 +86,30 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
             {
                 args.Args.Accumulator.DamageDict[entry.Key] += entry.Value;
             }
+        }
+    }
+
+    private void OnWoundGetDamage(Entity<WoundComponent> ent, ref StatusEffectRelayedEvent<WoundGetDamageEvent> args)
+    {
+        var accumulator = args.Args.Accumulator;
+        //var tended = CompOrNull<TendableWoundComponent>(ent)?.Tended ?? false;
+
+        foreach (var (type, value) in ent.Comp.Damage.DamageDict)
+        {
+            if (accumulator.DamageDict.TryGetValue(type, out var existing))
+                accumulator.DamageDict[type] = existing + value;
+            else
+                accumulator.DamageDict[type] = value;
+
+            /*
+            if (tended && args.Args.Tended is { } tendedDamage)
+            {
+                if (tendedDamage.DamageDict.TryGetValue(type, out existing))
+                    tendedDamage.DamageDict[type] = existing + value;
+                else
+                    tendedDamage.DamageDict[type] = value;
+            }
+            */
         }
     }
 
@@ -85,30 +131,8 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
 
     private void OnAfterAutoHandleState(Entity<WoundableOrganComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        var notif = new WoundableDamageChanged();
+        var notif = new WoundableOrganDamageChanged();
         RaiseLocalEvent(ent, ref notif);
-    }
-
-    private void OnWoundGetDamage(Entity<WoundComponent> ent, ref StatusEffectRelayedEvent<WoundGetDamageEvent> args)
-    {
-        var accumulator = args.Args.Accumulator;
-        var tended = CompOrNull<TendableWoundComponent>(ent)?.Tended ?? false;
-
-        foreach (var (type, value) in ent.Comp.Damage.DamageDict)
-        {
-            if (accumulator.DamageDict.TryGetValue(type, out var existing))
-                accumulator.DamageDict[type] = existing + value;
-            else
-                accumulator.DamageDict[type] = value;
-
-            if (tended && args.Args.Tended is { } tendedDamage)
-            {
-                if (tendedDamage.DamageDict.TryGetValue(type, out existing))
-                    tendedDamage.DamageDict[type] = existing + value;
-                else
-                    tendedDamage.DamageDict[type] = value;
-            }
-        }
     }
 
     private void OnGetWoundsWithSpace(Entity<WoundComponent> ent, ref StatusEffectRelayedEvent<GetWoundsWithSpaceEvent> args)
@@ -142,6 +166,8 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
             RefreshWounds(body, false, null);
     }
 
+    // Bleeding stay on body for now.
+    /*
     private void OnClampWounds(Entity<ClampableWoundComponent> ent, ref StatusEffectRelayedEvent<ClampWoundsEvent> args)
     {
         if (ent.Comp.Clamped)
@@ -156,7 +182,9 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
         ent.Comp.Clamped = true;
         Dirty(ent);
     }
+    */
 
+    /*
     /// <summary>
     /// Gets the amount of bleeding this wound causes.
     /// </summary>
@@ -230,6 +258,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
 
         args.Args = args.Args with { Pain = args.Args.Pain + lastingPain + freshPain };
     }
+    */
 
     private void OnHealHealableWounds(Entity<HealableWoundComponent> ent, ref StatusEffectRelayedEvent<HealWoundsEvent> args)
     {
@@ -238,6 +267,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
 
         var comp = Comp<WoundComponent>(ent);
 
+        /*
         if (args.Args.Passive)
         {
             if (comp.Damage.GetTotal() >= ent.Comp.RequiresTendingAbove &&
@@ -246,6 +276,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
                 return;
             }
         }
+        */
 
         args.Args = args.Args with { Damage = comp.Damage.Heal(args.Args.Damage) };
 
@@ -256,9 +287,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
 
         if (comp.Damage.Empty)
         {
-            // use PredictedQueueDel when https://github.com/space-wizards/RobustToolbox/issues/6153 is fixed
-            if (_net.IsServer)
-                QueueDel(ent.Owner);
+            PredictedQueueDel(ent.Owner);
         }
     }
 
@@ -278,6 +307,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
         Dirty(ent);
     }
 
+    /*
     /// <summary>
     /// Tends the wound with the given damage.
     /// </summary>
@@ -301,6 +331,7 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
         }
         Dirty(ent);
     }
+    */
 
     /// <summary>
     /// Sets whether a healable wound can heal.
@@ -324,31 +355,6 @@ public sealed partial class WoundableOrganSystem : DamageModelSystemBase<Woundab
     {
         var evt = new RefreshWoundsEvent(interruptsDoAfters, origin);
         RaiseLocalEvent(target, ref evt);
-    }
-
-    protected override void OnDamageDealt(Entity<WoundableOrganComponent> ent, ref DamageDealtEvent args)
-    {
-        foreach (var (type, damage) in args.Damage.DamageDict)
-        {
-            if (damage <= FixedPoint2.Zero)
-                continue;
-
-            var incoming = new DamageSpecifier() { DamageDict = new() { { type, damage } } };
-
-            var evt = new GetWoundsWithSpaceEvent(new(), incoming);
-            RaiseLocalEvent(ent, ref evt);
-
-            if (evt.Wounds.Count > 0)
-            {
-                AddWoundDamage(evt.Wounds[0], incoming);
-                continue;
-            }
-
-            if (DecideOnWoundType(ent, incoming) is not { } woundToSpawn)
-                continue;
-
-            TryWound(ent, woundToSpawn, damage: new(incoming), refresh: false);
-        }
     }
 
     private EntProtoId? DecideOnWoundType(Entity<WoundableOrganComponent> ent, DamageSpecifier damage)

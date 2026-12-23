@@ -74,7 +74,7 @@
   id: MobTomatoKiller
   parent:
   - BaseSimpleMob
-  - MobDamageable
+  - MobInjurable
   - MobPolymorphable
   - MobBloodstream
   - MobFlammable

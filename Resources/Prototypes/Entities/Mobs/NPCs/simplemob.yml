@@ -2,7 +2,7 @@
   save: false
   parent:
   - BaseMob
-  - MobDamageable
+  - MobInjurable
   - MobPolymorphable
   id: BaseSimpleMob
   suffix: AI

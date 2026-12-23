@@ -2,7 +2,7 @@
   id: BaseMobAsteroid
   parent:
   - BaseMob
-  - MobDamageable
+  - MobInjurable
   - MobAtmosExposed
   - MobCombat
   - BaseMobAnimal

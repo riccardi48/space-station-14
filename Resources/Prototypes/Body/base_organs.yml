@@ -46,7 +46,7 @@
   parent:
   - OrganBase
   - OrganBaseParent
-  - OrganBaseChildExternal
+  - OrganWoundableLarge
   id: OrganBaseTorso
   name: torso
   abstract: true
@@ -74,7 +74,7 @@
   parent:
   - OrganBase
   - OrganBaseParent
-  - OrganBaseChildExternal
+  - OrganWoundableMedium
   id: OrganBaseHead
   name: head
   abstract: true
@@ -107,7 +107,7 @@
   parent:
   - OrganBase
   - OrganBaseParent
-  - OrganBaseChildExternal
+  - OrganWoundableMedium
   id: OrganBaseArmLeft
   name: left arm
   abstract: true
@@ -129,7 +129,7 @@
   parent:
   - OrganBase
   - OrganBaseParent
-  - OrganBaseChildExternal
+  - OrganWoundableMedium
   id: OrganBaseArmRight
   name: right arm
   abstract: true
@@ -150,7 +150,7 @@
 - type: entity
   parent:
   - OrganBase
-  - OrganBaseChildExternal
+  - OrganWoundableSmall
   id: OrganBaseHandLeft
   name: left hand
   abstract: true
@@ -175,7 +175,7 @@
 - type: entity
   parent:
   - OrganBase
-  - OrganBaseChildExternal
+  - OrganWoundableSmall
   id: OrganBaseHandRight
   name: right hand
   abstract: true
@@ -201,7 +201,7 @@
   parent:
   - OrganBase
   - OrganBaseParent
-  - OrganBaseChildExternal
+  - OrganWoundableMedium
   id: OrganBaseLegLeft
   name: left leg
   abstract: true
@@ -223,7 +223,7 @@
   parent:
   - OrganBase
   - OrganBaseParent
-  - OrganBaseChildExternal
+  - OrganWoundableMedium
   id: OrganBaseLegRight
   name: right leg
   abstract: true
@@ -244,7 +244,7 @@
 - type: entity
   parent:
   - OrganBase
-  - OrganBaseChildExternal
+  - OrganWoundableSmall
   id: OrganBaseFootLeft
   name: left foot
   abstract: true
@@ -265,7 +265,7 @@
 - type: entity
   parent:
   - OrganBase
-  - OrganBaseChildExternal
+  - OrganWoundableSmall
   id: OrganBaseFootRight
   name: right foot
   abstract: true
@@ -571,3 +571,73 @@
   components:
   - type: ChildOrgan
   - type: InternalChildOrgan
+
+- type: entity
+  abstract: true
+  id: OrganWoundable
+  components:
+  - type: StatusEffectContainer
+  - type: WoundableOrgan
+    potentialWounds:
+      Blunt:
+        0: WoundBruise
+      Slash:
+        30: WoundCutMassive
+        20: WoundCutSevere
+        10: WoundCutModerate
+        0: WoundCutSmall
+      Piercing:
+        30: WoundPunctureMassive
+        20: WoundPunctureSevere
+        10: WoundPunctureModerate
+        0: WoundPunctureSmall
+      Heat:
+        30: WoundHeatCarbonized
+        20: WoundHeatSevere
+        10: WoundHeatModerate
+        0: WoundHeatSmall
+      Cold:
+        30: WoundColdPetrified
+        20: WoundColdSevere
+        10: WoundColdModerate
+        0: WoundColdSmall
+      Caustic:
+        30: WoundCausticSloughing
+        20: WoundCausticSevere
+        10: WoundCausticModerate
+        0: WoundCausticSmall
+      Shock:
+        30: WoundShockExploded
+        20: WoundShockSevere
+        10: WoundShockModerate
+        0: WoundShockSmall
+
+- type: entity
+  abstract: true
+  parent:
+  - OrganWoundable
+  - OrganBaseChildExternal
+  id: OrganWoundableLarge
+  components:
+  - type: ExternalWoundableOrgan
+    weight: 150
+
+- type: entity
+  abstract: true
+  parent:
+  - OrganWoundable
+  - OrganBaseChildExternal
+  id: OrganWoundableMedium
+  components:
+  - type: ExternalWoundableOrgan
+    weight: 50
+
+- type: entity
+  abstract: true
+  parent:
+  - OrganWoundable
+  - OrganBaseChildExternal
+  id: OrganWoundableSmall
+  components:
+  - type: ExternalWoundableOrgan
+    weight: 25

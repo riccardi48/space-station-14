@@ -144,11 +144,13 @@ public sealed partial class WoundableSystem : DamageModelSystemBase<WoundableCom
             LocId? bleedingMessage = null;
             LocId? tendedMessage = null;
 
+            /*
             if (TryComp<BleedingWoundComponent>(describable, out var bleeding) && _woundableOrgan.BleedLevel((describable.Owner, bleeding)) > 0f)
                 bleedingMessage = describable.Comp1.BleedingModifier;
 
             if (TryComp<TendableWoundComponent>(describable, out var tendable) && tendable.Tended)
                 tendedMessage = describable.Comp1.TendedModifier;
+            */
 
             var triple = (text, bleedingMessage, tendedMessage);
 

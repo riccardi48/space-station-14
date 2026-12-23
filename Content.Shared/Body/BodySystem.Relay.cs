@@ -8,8 +8,10 @@ using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.Eye.Blinking;
 using Content.Shared.Gibbing;
 using Content.Shared.Humanoid;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Medical;
 using Content.Shared.Mobs;
+using Content.Shared.Rejuvenate;
 using JetBrains.Annotations;
 
 namespace Content.Shared.Body;
@@ -36,27 +38,14 @@ public sealed partial class BodySystem
         SubscribeLocalEvent<BodyComponent, ToggleEyesActionEvent>(RelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, CanSeeAttemptEvent>(RelayBodyEvent);
 
-        // Begin Offbrand
         SubscribeLocalEvent<BodyComponent, SuicideEvent>(RelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, RejuvenateEvent>(RelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, BeforeInhaledGasEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, BeforeBreathEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, BaseLungFunctionEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, DamageChangedEvent>(RelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, BaseCardiacOutputEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, CardiacCompensationEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, HeartBeatEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, TargetDefibrillatedEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, BaseVascularToneEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, WoundableOrganWeightsEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, WoundGetDamageEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, GetWoundsWithSpaceEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, GetPainEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, HealWoundsEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, GetBleedLevelEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, ClampWoundsEvent>(RefRelayBodyEvent);
-        SubscribeLocalEvent<BodyComponent, GetBrainDamageEvent>(RefRelayBodyEvent);
-        // End Offbrand
     }
 
     private void RefRelayBodyEvent<T>(EntityUid uid, BodyComponent component, ref T args) where T : struct
