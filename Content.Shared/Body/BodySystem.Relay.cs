@@ -4,6 +4,7 @@ using Content.Shared.Chat;
 using Content.Shared.Cloning.Events;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.Eye.Blinking;
 using Content.Shared.Gibbing;
@@ -46,6 +47,8 @@ public sealed partial class BodySystem
         SubscribeLocalEvent<BodyComponent, WoundGetDamageEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, GetWoundsWithSpaceEvent>(RefRelayBodyEvent);
         SubscribeLocalEvent<BodyComponent, HealWoundsEvent>(RefRelayBodyEvent);
+
+        SubscribeLocalEvent<BodyComponent, ExaminedEvent>(RelayBodyEvent);
     }
 
     private void RefRelayBodyEvent<T>(EntityUid uid, BodyComponent component, ref T args) where T : struct
