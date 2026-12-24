@@ -5,10 +5,7 @@ using Content.Shared.StatusEffectNew;
 using Robust.Shared.Timing;
 using Robust.Shared.Random;
 using Content.Shared.Body;
-using Content.Shared.Examine;
 using Robust.Shared.Prototypes;
-using System.Linq;
-using Content.Shared.IdentityManagement;
 
 namespace Content.Shared.Damage.Systems;
 
