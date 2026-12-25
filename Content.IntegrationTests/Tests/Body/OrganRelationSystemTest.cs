@@ -36,12 +36,12 @@ public sealed class OrganRelationSystemTest : GameTest
         var parentComp = SComp<ParentOrganComponent>(parent);
         var childComp = SComp<ChildOrganComponent>(child);
 
-        Assert.That(parentComp.Children, Does.Contain(child));
-        Assert.That(childComp.Parent, Is.EqualTo(parent));
+        Assert.That(parentComp.Children.Keys, Does.Contain(child));
+        Assert.That(childComp.Parent?.Key, Is.EqualTo(parent));
 
         _sOrganRelationSystem.Orphan(child);
 
-        Assert.That(parentComp.Children, Does.Not.Contain(child));
+        Assert.That(parentComp.Children.Keys, Does.Not.Contain(child));
         Assert.That(childComp.Parent, Is.Null);
     }
 
@@ -90,6 +90,6 @@ public sealed class OrganRelationSystemTest : GameTest
 
         SDeleteNow(child);
 
-        Assert.That(SComp<ParentOrganComponent>(parent).Children, Does.Not.Contain(child));
+        Assert.That(SComp<ParentOrganComponent>(parent).Children.Keys, Does.Not.Contain(child));
     }
 }

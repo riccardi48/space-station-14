@@ -63,7 +63,7 @@ public sealed class InitialBodySpawnTest : GameTest
         var parentComp = SComp<ParentOrganComponent>(parent);
         var childComp = SComp<ChildOrganComponent>(child);
 
-        Assert.That(parentComp.Children, Does.Contain(child));
-        Assert.That(childComp.Parent, Is.EqualTo(parent));
+        Assert.That(parentComp.Children.Keys, Does.Contain(child));
+        Assert.That(childComp.Parent?.Key, Is.EqualTo(parent));
     }
 }

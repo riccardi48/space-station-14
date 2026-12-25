@@ -97,12 +97,12 @@ public sealed class DetachableOrganSystemTest : GameTest
             Assert.That(oldBodyContained, Is.EquivalentTo([grandParent, sibling]));
 
             var grandParentComp = SComp<ParentOrganComponent>(grandParent);
-            Assert.That(grandParentComp.Children, Does.Not.Contain(root));
-            Assert.That(grandParentComp.Children, Does.Contain(sibling));
+            Assert.That(grandParentComp.Children.Keys, Does.Not.Contain(root));
+            Assert.That(grandParentComp.Children.Keys, Does.Contain(sibling));
 
             Assert.That(SComp<ChildOrganComponent>(root).Parent, Is.Null);
-            Assert.That(SComp<ParentOrganComponent>(root).Children, Does.Contain(child));
-            Assert.That(SComp<ChildOrganComponent>(child).Parent, Is.EqualTo(root));
+            Assert.That(SComp<ParentOrganComponent>(root).Children.Keys, Does.Contain(child));
+            Assert.That(SComp<ChildOrganComponent>(child).Parent?.Key, Is.EqualTo(root));
 
             Assert.That(SComp<OrganComponent>(root).Body, Is.EqualTo(newBody));
             Assert.That(SComp<OrganComponent>(child).Body, Is.EqualTo(newBody));

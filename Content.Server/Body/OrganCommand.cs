@@ -21,7 +21,7 @@ public sealed class OrganCommand : ToolshedCommand
         if (!TryComp<ChildOrganComponent>(child, out var childOrgan))
             return null;
 
-        return childOrgan.Parent;
+        return childOrgan.Parent?.Key;
     }
 
     [CommandImplementation("parent")]
@@ -36,7 +36,7 @@ public sealed class OrganCommand : ToolshedCommand
         if (!TryComp<ParentOrganComponent>(parent, out var parentOrgan))
             yield break;
 
-        foreach (var child in parentOrgan.Children)
+        foreach (var (child, _) in parentOrgan.Children)
         {
             yield return child;
         }

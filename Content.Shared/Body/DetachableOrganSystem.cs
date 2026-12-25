@@ -43,7 +43,7 @@ public sealed partial class DetachableOrganSystem : EntitySystem
             if (!_container.Insert(child.Owner, container, force: true))
             {
                 Log.Error($"{ToPrettyString(child)} could not be transferred to new body {ToPrettyString(body)}.");
-                _organRelation.Orphan(child.AsNullable());
+                _organRelation.Orphan(child.Owner);
             }
         }
 
