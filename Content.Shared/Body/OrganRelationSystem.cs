@@ -10,29 +10,20 @@ public sealed partial class OrganRelationSystem : EntitySystem
     [Dependency] private EntityQuery<ChildOrganComponent> _child;
     [Dependency] private EntityQuery<ParentOrganComponent> _parent;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<ParentOrganComponent, ComponentShutdown>(OnParentShutdown);
-        SubscribeLocalEvent<ChildOrganComponent, ComponentShutdown>(OnChildShutdown);
-    }
-
+    [SubscribeLocalEvent]
     private void OnChildShutdown(Entity<ChildOrganComponent> ent, ref ComponentShutdown args)
     {
         // Parent shut down before the child.
-        if (ent.Comp.Parent is not { } parentUid || !_parent.TryComp(parentUid.Key, out var parentComp))
+        if (ent.Comp.Parent is not { } parent || !_parent.TryComp(parent.Key, out var parentComp))
             return;
 
-        parentComp.Children.Remove(ent);
-        Dirty(parentUid.Key, parentComp);
+        parentComp.Children.Remove(ent.Owner);
+        Dirty(parent.Key, parentComp);
     }
 
+    [SubscribeLocalEvent]
     private void OnParentShutdown(Entity<ParentOrganComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.Children.Count == 0)
-            return;
-
         foreach (var childUid in ent.Comp.Children.Keys)
         {
             // Child shut down before the parent.
@@ -68,17 +59,14 @@ public sealed partial class OrganRelationSystem : EntitySystem
     [PublicAPI]
     public void Orphan(Entity<ChildOrganComponent?> child)
     {
-        if (!_child.Resolve(child, ref child.Comp))
-            return;
-
-        if (child.Comp.Parent is not { } parent)
+        if (!_child.Resolve(child, ref child.Comp) || child.Comp.Parent is not { } parent)
             return;
 
         child.Comp.Parent = null;
         Dirty(child, child.Comp);
 
         var parentComp = _parent.Comp(parent.Key);
-        parentComp.Children.Remove(child);
+        parentComp.Children.Remove(child.Owner);
         Dirty(parent.Key, parentComp);
     }
 
@@ -88,26 +76,15 @@ public sealed partial class OrganRelationSystem : EntitySystem
     [PublicAPI]
     public IEnumerable<Entity<ChildOrganComponent?>> AllParents(Entity<ChildOrganComponent?> child)
     {
-        if (!_child.Resolve(child, ref child.Comp))
+        if (!_child.Resolve(child, ref child.Comp, false))
             yield break;
 
-        if (child.Comp?.Parent is not { } parent)
-            yield break;
-
-        var comp = parent.Value;
-
-        if (!_child.Resolve(parent.Key, ref comp, false) && comp != null)
+        var current = child.Comp;
+        while (current?.Parent is { } parent)
         {
-            child.Comp.Parent = new KeyValuePair<EntityUid, ChildOrganComponent?>(parent.Key, null);
-            yield return (child, null);
-            yield break;
-        }
-
-        yield return (parent.Key, parent.Value);
-
-        foreach (var parentParent in AllParents((parent.Key, comp)))
-        {
-            yield return parentParent;
+            current = parent.Value;
+            _child.Resolve(parent.Key, ref current, false);
+            yield return (parent.Key, current);
         }
     }
 
@@ -123,13 +100,7 @@ public sealed partial class OrganRelationSystem : EntitySystem
         foreach (var child in parent.Comp.Children.Keys)
         {
             var comp = parent.Comp.Children[child];
-
-            if (!_parent.Resolve(child, ref comp, false) && comp != null)
-            {
-                parent.Comp.Children[child] = null;
-                yield return (child, null);
-                yield break;
-            }
+            _parent.Resolve(child, ref comp, false);
 
             yield return (child, comp);
 
@@ -144,7 +115,7 @@ public sealed partial class OrganRelationSystem : EntitySystem
     private void ParentOrganGetState(Entity<ParentOrganComponent> ent, ref ComponentGetState args)
     {
         args.State = new ParentOrganComponentState(
-            ent.Comp.Children.Select(a => GetNetEntity(a.Key)).ToHashSet()
+            ent.Comp.Children.Keys.Select(uid => GetNetEntity(uid)).ToHashSet()
         );
     }
 
@@ -154,12 +125,14 @@ public sealed partial class OrganRelationSystem : EntitySystem
         if (args.Current is not ParentOrganComponentState state)
             return;
 
-        Dictionary<EntityUid, ParentOrganComponent?> newChildren = state.Children.ToDictionary(k => GetEntity(k), _ => (ParentOrganComponent?)null);
-
-        foreach (var (child, comp) in ent.Comp.Children)
+        Dictionary<EntityUid, ParentOrganComponent?> newChildren = new();
+        foreach (var netChild in state.Children)
         {
-            if (comp != null && newChildren.TryGetValue(child, out var newComp))
-                newComp = comp;
+            var child = GetEntity(netChild);
+            if (!child.IsValid())
+                continue;
+
+            newChildren[child] = ent.Comp.Children.GetValueOrDefault(child);
         }
 
         ent.Comp.Children = newChildren;
@@ -179,11 +152,15 @@ public sealed partial class OrganRelationSystem : EntitySystem
         if (args.Current is not ChildOrganComponentState state)
             return;
 
-        var parent = GetEntity(state.Parent);
+        if (GetEntity(state.Parent) is not { } parent || !parent.IsValid())
+        {
+            ent.Comp.Parent = null;
+            return;
+        }
 
-        if (parent != null && ent.Comp.Parent?.Key == parent)
+        if (ent.Comp.Parent?.Key == parent)
             return;
 
-        ent.Comp.Parent = parent == null ? null : new KeyValuePair<EntityUid, ChildOrganComponent?>(parent.Value, null);
+        ent.Comp.Parent = new KeyValuePair<EntityUid, ChildOrganComponent?>(parent, null);
     }
 }
